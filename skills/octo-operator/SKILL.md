@@ -112,7 +112,7 @@ Reconciler exceptions are **logged but not propagated** to the hub — one bad w
 
 ## Deploy Recovery and Runtime Behaviour
 
-Each subsection is a short map; the operator's agent docs hold the reasoning, measurements and incident history under the section of the same name (`octo-communication-operator/CLAUDE.md` today, `AGENTS.md`/`docs/` once moved). Read that section before changing the code.
+Each subsection is a short map; the operator's agent docs hold the reasoning, measurements and incident history under the section of the same name (`octo-communication-operator/AGENTS.md` and `docs/`; `CLAUDE.md` there is only a shim). Read that section before changing the code.
 
 ### Reconciliation Keeps the Installed Chart Version (AB#4955)
 
