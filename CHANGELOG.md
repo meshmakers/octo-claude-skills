@@ -2,6 +2,13 @@
 
 All notable changes to the octo-claude-skills plugin. Format loosely follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased]
+
+### Fixed
+
+- **Drift check** — `scripts/check_skill_drift.py` no longer reports PowerShell script file names as unknown cmdlets: a `Verb-Noun` after a path separator (`/`, `\`) or directly before `.ps1`/`.psm1`/`.psd1` is a file name (AB#9919). New fixture test: `src/scripts/Install-Foo.ps1` and `.\Remove-Bar.ps1` give no finding, a bare unknown `Remove-Bar` still does.
+- **`octo-operator`** — names the kind test-cluster scripts again (`src/scripts/Create-KindTestCluster.ps1`, `src/scripts/Remove-KindTestCluster.ps1`); the AB#9798 paraphrase existed only for the false finding (AB#9919).
+
 ## [0.28.24] — 2026-11-27
 
 ### Fixed
