@@ -763,7 +763,7 @@ Pattern FormatString@1 -> Logger@1 (per-item warning, counted per tenant):
       valuePath: $.meteringPoint
 ```
 
-Dash0 (D0QL): `SELECT attributes['TenantId'] AS tenant, count() AS lines FROM logs WHERE body LIKE '%: EDA_SKIPPED %' GROUP BY tenant ORDER BY lines DESC`.
+Dash0 (D0QL): `SELECT log_attributes['TenantId'] AS tenant, count() AS lines FROM logs WHERE body LIKE '%: EDA_SKIPPED %' GROUP BY tenant ORDER BY lines DESC`.
 
 ### PrintDebug@1
 
