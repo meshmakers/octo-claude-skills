@@ -2,6 +2,12 @@
 
 All notable changes to the octo-claude-skills plugin. Format loosely follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased]
+
+### Added
+
+- **`pipeline-expert`** — `PostgreSqlWrite@1` (AB#10173, Feature AB#8674): new `### PostgreSqlWrite@1` section in `references/node-reference-mesh.md` (after `SftpUpload@1`) and a Load table row in `SKILL.md` (in the `SftpUpload@1` row), checked against `Sdk.PostgreSqlNodes`. The new `###` heading under "Load Nodes" is a page boundary of the System.Ai.Builder page plan.
+
 ## [0.28.24] — 2026-11-27
 
 ### Fixed
