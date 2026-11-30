@@ -2,6 +2,12 @@
 
 All notable changes to the octo-claude-skills plugin. Format loosely follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased]
+
+### Added
+
+- **`octo-app-builder`** — `references/ck-model-syntax.md` gains the section "Record owners: one owner or an owner list" (AB#9436): `ownerAttributePath` on a `String` or, new, a `StringArray` attribute (several owners per record, engine 3.5.90 or later), where owned-only policies apply, the owner-scoped caller cannot change owners (message 10106), the CK method keeps the list current, the owner attribute cannot be `Hidden`/`MethodOnly` (message 105), and the move from one String owner to a list.
+
 ## [0.28.24] — 2026-11-27
 
 ### Fixed
