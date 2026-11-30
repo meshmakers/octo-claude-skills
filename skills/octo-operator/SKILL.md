@@ -12,7 +12,7 @@ allowed-tools:
 Developer-facing skill for the **Octo Communication Operator** (`octo-communication-operator`) and its companion chart repo (`octo-helm-core`). It provides the architecture map, the deploy-recovery behaviour, key testing seams, the Helm values model, the CRD-generation workflow, and the local kind developer loop so you can extend or debug the operator without reading the full repo docs cold.
 
 **Repos** (siblings in the OctoMesh monorepo checkout):
-- `octo-communication-operator` — the operator (.NET 10, KubeOps). Its agent docs are the source of truth for every section below: `CLAUDE.md` today, `AGENTS.md` + `docs/` once they move there. This skill names the section to read; it does not copy it.
+- `octo-communication-operator` — the operator (.NET 10, KubeOps). Its agent docs are the source of truth for every section below: `AGENTS.md` + `docs/` (`CLAUDE.md` there is only a shim). This skill names the section to read; it does not copy it.
 - `octo-helm-core` — the official Helm charts (CRDs, operator, core services, demo app).
 
 **Cross-references:**
@@ -20,7 +20,7 @@ Developer-facing skill for the **Octo Communication Operator** (`octo-communicat
 - `octo-agent` skill — debugging/build-chain investigation (DebugL NuGet, service health).
 - `octo-logs` skill — operator and workload logs of a deployed cluster.
 
-**Verify-before-claim:** confirm behaviour against source before asserting it — operator C# in `src/CommunicationOperator/`, chart YAML in `octo-helm-core/src/`, cmdlets in `octo-tools/modules/*.psm1`. Where the operator's `CLAUDE.md` and the code disagree (it still says `v1alpha1` and `AutoManagePools` in places), the code wins.
+**Verify-before-claim:** confirm behaviour against source before asserting it — operator C# in `src/CommunicationOperator/`, chart YAML in `octo-helm-core/src/`, cmdlets in `octo-tools/modules/*.psm1`. Where the operator's agent docs (`AGENTS.md`, `docs/`) and the code disagree, the code wins.
 
 ## What the Operator Is
 
@@ -112,7 +112,7 @@ Reconciler exceptions are **logged but not propagated** to the hub — one bad w
 
 ## Deploy Recovery and Runtime Behaviour
 
-Each subsection is a short map; the operator's agent docs hold the reasoning, measurements and incident history under the section of the same name (`octo-communication-operator/CLAUDE.md` today, `AGENTS.md`/`docs/` once moved). Read that section before changing the code.
+Each subsection is a short map; the operator's agent docs hold the reasoning, measurements and incident history under the section of the same name (`octo-communication-operator/AGENTS.md` and `docs/`; `CLAUDE.md` there is only a shim). Read that section before changing the code.
 
 ### Reconciliation Keeps the Installed Chart Version (AB#4955)
 
@@ -231,7 +231,7 @@ The full kind bring-up is owned by **octo-tools** cmdlets — route to the `octo
 | `Get-OctoKubernetesStatus` | Shows pods, Helm releases, host-port reachability. | Read-only |
 | `Uninstall-OctoKubernetes` | Deletes the kind cluster and its data. | **Destructive** |
 
-In-repo helpers (PowerShell scripts, not octo-tools cmdlets): the create and remove scripts for a bare kind test cluster in `src/scripts/` (with `kind-cluster.yaml`; `Install-OctoKubernetes` is the full dev setup), and `start-operator.ps1` at the repo root runs a locally-built operator in **central mode** on ports 5022/5023 (`ASPNETCORE_ENVIRONMENT=Development`). It is intentionally **not** named `octo-start.ps1` so `Start-Octo` does not auto-launch it.
+In-repo helpers (PowerShell scripts, not octo-tools cmdlets): `src/scripts/Create-KindTestCluster.ps1` and `src/scripts/Remove-KindTestCluster.ps1` for a bare kind test cluster (with `kind-cluster.yaml`; `Install-OctoKubernetes` is the full dev setup), and `start-operator.ps1` at the repo root runs a locally-built operator in **central mode** on ports 5022/5023 (`ASPNETCORE_ENVIRONMENT=Development`). It is intentionally **not** named `octo-start.ps1` so `Start-Octo` does not auto-launch it.
 
 In DEBUG/DEBUGL builds the operator auto-picks the first non-loopback IPv4 for its dev webhook endpoint and logs it (`Dev webhook endpoint: https://192.168.x.y:6001`). Override with `Operator:DevWebhookHost`/`Port` in `appsettings.Development.json` or `OCTO_OPERATOR__DEVWEBHOOKHOST`/`PORT` (this bootstrap read uses the `OCTO_` prefix; all other options bind from plain `OPERATOR__*`).
 

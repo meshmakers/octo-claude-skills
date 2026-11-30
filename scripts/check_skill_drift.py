@@ -144,8 +144,11 @@ class Inventory:
         # still seen) and every verb of the current inventory.
         self.verbs = set(VERBS) | set(OCTO_TOOLS_VERBS) | {name.split("-", 1)[0] for name, _ in self.cmdlets.values()}
         verbs = self.verbs
+        # A name after a path separator or before a PowerShell file extension is a script file
+        # (`src/scripts/Install-Foo.ps1`, `.\Remove-Bar.ps1`), not a cmdlet (AB#9919).
         self.cmdlet_re = re.compile(
-            r"(?<![\w$.-])(" + "|".join(sorted(verbs, key=len, reverse=True)) + r")-([A-Z][A-Za-z0-9]+)(?![\w-])"
+            r"(?<![\w$./\\-])(" + "|".join(sorted(verbs, key=len, reverse=True))
+            + r")-([A-Z][A-Za-z0-9]+)(?![\w-]|(?i:\.ps[dm]?1)(?![\w-]))"
         )
         cli = data.get("octoCli", {})
         self.cli_commands = {name.lower(): (name, {a.lower() for a in args})

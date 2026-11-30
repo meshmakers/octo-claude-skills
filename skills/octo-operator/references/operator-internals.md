@@ -1,6 +1,6 @@
 # Communication Operator — Internals Reference
 
-Exhaustive detail for `octo-communication-operator`. The SKILL.md overview points here for the full config table, Helm builder mechanics, CI shape, and test coverage. Verify against source before relying on any specific value: operator C# in `src/CommunicationOperator/`, charts in `octo-helm-core/src/`. The operator's agent docs (`CLAUDE.md` today, `AGENTS.md` + `docs/` once moved) explain the why; where they and the code disagree, the code wins.
+Exhaustive detail for `octo-communication-operator`. The SKILL.md overview points here for the full config table, Helm builder mechanics, CI shape, and test coverage. Verify against source before relying on any specific value: operator C# in `src/CommunicationOperator/`, charts in `octo-helm-core/src/`. The operator's agent docs (`AGENTS.md` + `docs/`; `CLAUDE.md` is only a shim) explain the why; where they and the code disagree, the code wins.
 
 ## Solution Layout
 
@@ -153,7 +153,7 @@ Helm, reconcilers and resource managers (mocked at the abstraction boundary):
 
 ## Related Documentation
 
-- The operator's agent docs (`CLAUDE.md`, later `AGENTS.md` + `docs/`) — one section per behaviour named in SKILL.md.
+- The operator's agent docs (`AGENTS.md` + `docs/`) — one section per behaviour named in SKILL.md.
 - `docs/E2E-SMOKE-TEST.md` — manual central-operator smoke-test runbook.
 - `docs/DEPLOYMENT-MANAGEMENT-CONCEPT.md` — application deployment management, version lifecycle, reverse-sync contract.
 - `octo-communication-controller-services/AGENTS.md` — controller counterpart; the `/operatorHub` SignalR contract lives there.

@@ -163,6 +163,9 @@
   "ConvertTo-OctoCanonicalIPAddress": [
    "Address"
   ],
+  "ConvertTo-OctoDevStackWindowsArgument": [
+   "Argument"
+  ],
   "ConvertTo-OctoMsBuildPropertyArgs": [
    "properties"
   ],
@@ -537,6 +540,9 @@
   "Get-OctoDevStackNativeCommand": [
    "Name"
   ],
+  "Get-OctoDevStackNativeTypeName": [
+   "Source"
+  ],
   "Get-OctoDevStackProcessCommandLine": [
    "ProcessId"
   ],
@@ -577,6 +583,9 @@
    "ToolsPath"
   ],
   "Get-OctoDockerCapacity": [],
+  "Get-OctoEndedServiceJob": [
+   "Jobs"
+  ],
   "Get-OctoEntryAssemblyPath": [
    "command",
    "cwd"
@@ -629,6 +638,8 @@
    "repo"
   ],
   "Get-OctoEnvironmentRepoState": [
+   "basePath",
+   "checkLeftover",
    "checkMerged",
    "repo"
   ],
@@ -659,6 +670,7 @@
   "Get-OctoFrontendTestProjects": [
    "repositoryPath"
   ],
+  "Get-OctoGitLongPathArguments": [],
   "Get-OctoGitNetworkTimeoutSeconds": [],
   "Get-OctoGitRemoteHost": [
    "arguments",
@@ -692,6 +704,16 @@
   "Get-OctoInstallation": [
    "Name"
   ],
+  "Get-OctoJobFailureReason": [
+   "Job"
+  ],
+  "Get-OctoJobHost": [
+   "Job",
+   "NoStore"
+  ],
+  "Get-OctoJobHostState": [
+   "JobHost"
+  ],
   "Get-OctoKubernetesS3RelayAction": [
    "ClusterName",
    "ExpectedAddress",
@@ -717,6 +739,10 @@
   ],
   "Get-OctoLaneDotnetProcesses": [
    "branchRootPath"
+  ],
+  "Get-OctoListedProcessState": [
+   "ProcessId",
+   "StartTimeUtc"
   ],
   "Get-OctoMainRepoNames": [],
   "Get-OctoMsBuildPropertiesHash": [
@@ -759,6 +785,13 @@
   ],
   "Get-OctoProcessDisplayName": [
    "command"
+  ],
+  "Get-OctoProcessStartTimeUtc": [
+   "ProcessId"
+  ],
+  "Get-OctoProcessTree": [
+   "ProcessId",
+   "StartTimeUtc"
   ],
   "Get-OctoProcessesUnderFolder": [
    "path"
@@ -814,6 +847,10 @@
   ],
   "Get-OctoRunningRepoProcesses": [
    "repos"
+  ],
+  "Get-OctoServiceJobRunningCheck": [
+   "AllJobs",
+   "Job"
   ],
   "Get-OctoSolutionProjects": [
    "solutionPath"
@@ -927,6 +964,7 @@
   "Get-OctoUserPropsProperties": [
    "paths"
   ],
+  "Get-OctoWindowsProcessRow": [],
   "Get-OctoWorkspace": [
    "Json"
   ],
@@ -1332,8 +1370,13 @@
   "Invoke-OctoGitProcess": [
    "arguments",
    "environment",
+   "globalArguments",
    "path",
    "timeoutSeconds"
+  ],
+  "Invoke-OctoJobStop": [
+   "Job",
+   "TimeoutSeconds"
   ],
   "Invoke-OctoModuleFunction": [
    "arguments",
@@ -1426,6 +1469,10 @@
   ],
   "Join-KubeConfigs": [
    "externalKubeConfig"
+  ],
+  "Join-OctoDevStackCommandLine": [
+   "ArgumentList",
+   "FilePath"
   ],
   "Measure-CiWaste": [
    "AsOf",
@@ -1625,6 +1672,9 @@
    "repo",
    "stampRoot"
   ],
+  "Remove-OctoDirectoryTree": [
+   "path"
+  ],
   "Remove-OctoEnvironment": [
    "env",
    "Json"
@@ -1636,6 +1686,9 @@
    "Force",
    "Json",
    "Name"
+  ],
+  "Remove-OctoJobHostIdentity": [
+   "Job"
   ],
   "Remove-OctoKubernetesS3Relay": [
    "ClusterName"
@@ -1708,6 +1761,9 @@
   "Resolve-OctoCkc": [
    "laneRootPath"
   ],
+  "Resolve-OctoDevStackFileSystemPath": [
+   "Path"
+  ],
   "Resolve-OctoDevStackLinkedFolder": [
    "Folder"
   ],
@@ -1722,6 +1778,9 @@
   "Resolve-OctoEnvironmentRepoName": [
    "basePath",
    "repo"
+  ],
+  "Resolve-OctoJobHostIdentity": [
+   "ProcessId"
   ],
   "Resolve-OctoLocationPath": [
    "path"
@@ -1888,6 +1947,13 @@
    "Url",
    "WorkingDirectory"
   ],
+  "Start-OctoDevStackDetachedWindows": [
+   "ArgumentList",
+   "ErrorLogPath",
+   "FilePath",
+   "LogPath",
+   "WorkingDirectory"
+  ],
   "Start-OctoDevStackService": [
    "Service"
   ],
@@ -1906,6 +1972,12 @@
    "msbuildProperties",
    "verifyTests",
    "workDirectory"
+  ],
+  "Start-OctoServiceJob": [
+   "ArgumentList",
+   "InputObject",
+   "Name",
+   "ScriptBlock"
   ],
   "Start-Service": [
    "aspnetEnvironment",
@@ -1935,8 +2007,27 @@
   "Stop-OctoInfrastructure": [
    "Json"
   ],
+  "Stop-OctoListedProcess": [
+   "JobName",
+   "Processes"
+  ],
+  "Stop-OctoListedProcessOnce": [
+   "JobName",
+   "Name",
+   "ProcessId",
+   "StartTimeUtc"
+  ],
+  "Stop-OctoOrphanedServiceProcess": [
+   "JobHost",
+   "JobName"
+  ],
   "Stop-OctoRepoBuildJob": [
    "job"
+  ],
+  "Stop-OctoServiceJob": [
+   "Jobs",
+   "StopTimeoutSeconds",
+   "WaitTimeoutSeconds"
   ],
   "Sync-AllGitRepos": [
    "branch",
@@ -2142,6 +2233,16 @@
   "Test-OctoFrontendTestProject": [
    "project"
   ],
+  "Test-OctoJobFailedWithoutScriptError": [
+   "Job"
+  ],
+  "Test-OctoJobHostAlive": [
+   "JobHost"
+  ],
+  "Test-OctoJobHostGone": [
+   "Job",
+   "NoStore"
+  ],
   "Test-OctoKillDotnetWindows": [],
   "Test-OctoKindInfraRunning": [],
   "Test-OctoKubernetesS3Store": [
@@ -2192,6 +2293,13 @@
   "Test-OctoRepoUsesCk": [
    "path"
   ],
+  "Test-OctoServiceJobRunning": [
+   "Job"
+  ],
+  "Test-OctoServiceJobRunningAfterLook": [
+   "AllJobs",
+   "Job"
+  ],
   "Test-OctoTestLockOwnerAlive": [
    "owner",
    "path"
@@ -2202,6 +2310,11 @@
   ],
   "Test-OctoToolRepo": [
    "name"
+  ],
+  "Test-OctoWorktreeLeftover": [
+   "owner",
+   "path",
+   "repo"
   ],
   "Test-OpeningSentence": [
    "Findings",
@@ -2378,6 +2491,9 @@
    "Json",
    "Success"
   ],
+  "Write-OctoEndedServiceJob": [
+   "Job"
+  ],
   "Write-OctoEnvironmentManifest": [
    "environmentPath",
    "manifest"
@@ -2408,12 +2524,21 @@
    "path",
    "text"
   ],
+  "Write-OctoServiceJobStatus": [
+   "Jobs",
+   "NoStore"
+  ],
   "Write-OctoSyncManifest": [
    "files",
    "path"
   ],
   "Write-OctoTestRunSummary": [
    "data"
+  ],
+  "Write-OctoUncheckedProcess": [
+   "JobName",
+   "Name",
+   "ProcessId"
   ],
   "Write-RuleReference": [
    "Id",
@@ -2429,7 +2554,7 @@
  "excludeRepos": [
   "octo-mesh-deployment"
  ],
- "generated": "2026-11-27",
+ "generated": "2026-11-30",
  "nodes": {
   "AggregateConsumptionRecord": [
    1
@@ -2700,6 +2825,9 @@
   "GetNotificationTemplate": [
    1
   ],
+  "GetNumberRangeGapReport": [
+   1
+  ],
   "GetOrCreateRtEntitiesByType": [
    1
   ],
@@ -2836,6 +2964,9 @@
    1
   ],
   "PlaceholderReplace": [
+   1
+  ],
+  "PostgreSqlWrite": [
    1
   ],
   "PrepareMeterReadings": [
@@ -3778,6 +3909,12 @@
     "--clientId",
     "-id"
    ],
+   "GetClientMirrorRoles": [
+    "--clientId",
+    "--json",
+    "-id",
+    "-j"
+   ],
    "GetClientMirrors": [
     "--clientId",
     "-id"
@@ -3966,9 +4103,11 @@
    ],
    "InstallBlueprint": [
     "--blueprintId",
+    "--child-tenant-id",
     "--force",
     "--forceBreakingUpdate",
     "-b",
+    "-ctid",
     "-f",
     "-fbu"
    ],
@@ -4327,6 +4466,18 @@
     "--enabled",
     "-e",
     "-id"
+   ],
+   "SetClientMirrorRoles": [
+    "--apply",
+    "--clear",
+    "--clientId",
+    "--json",
+    "--roles",
+    "-apply",
+    "-clear",
+    "-id",
+    "-j",
+    "-r"
    ],
    "SetCommunicationLifecycle": [
     "--leasingEnabled",
@@ -4770,10 +4921,12 @@
     "22b37939e394aa32",
     "2a6ab9cb4754ff0f",
     "31ca0efb11aa0b8b",
+    "3491db32cc279bd8",
     "3911ffe00d8a8387",
     "3d647e6d5fff7dae",
     "44812370998b4021",
     "48511234ac8c85b0",
+    "4dcb8839d019abe1",
     "4fa674c868733622",
     "51e9254c073be7d9",
     "53564b8822221b7e",
@@ -4810,7 +4963,9 @@
     "e225b260e11f89b9",
     "e3ba9a49d89baa81",
     "e3e381dd20bfe987",
+    "ee1378bfed5940a8",
     "f62a27309bd93e7b",
+    "f744cc96e23f4bf7",
     "f7be1992598dd2d1"
    ]
   },
@@ -4993,11 +5148,21 @@
    ]
   },
   "octo-communication-operator": {
-   "agentsMd": false,
+   "agentsMd": true,
    "claudeMd": true,
    "docHashes": [
+    "02577f1e18f9e744",
+    "0f225f0f74d47aa8",
+    "17ed18489a956f32",
+    "1a171afa5dfbf02f",
+    "41c70d929f07367a",
     "4b6d7f075f865097",
-    "ac18f7837d2ba4a4"
+    "9de2f6d59fc4085d",
+    "9e6a582601a54be0",
+    "ac18f7837d2ba4a4",
+    "b894fe41490ae8e8",
+    "e0220f962e4903b8",
+    "f64e3fd268c1f367"
    ]
   },
   "octo-communication-sdk": {
@@ -5006,6 +5171,7 @@
    "docHashes": [
     "085a2d89c4ba2c27",
     "2eb4248ed7d46800",
+    "33c92c2c871aa500",
     "479d686118a8495d",
     "4894024e1a627223",
     "4a8f35e5cec96bb7",
@@ -5091,6 +5257,7 @@
     "21d0050387554e09",
     "24b9f8f9061e2a73",
     "2c2445374b8cba1d",
+    "3449bc82f83a9b3e",
     "3672100d780398d5",
     "380ebe5c97f3b528",
     "3c10a2fe89c3753f",
@@ -5100,6 +5267,7 @@
     "43c14bfcf72e8612",
     "449c7220ef0511c2",
     "4787fe82c046b08b",
+    "5889f995e293d5b5",
     "6c837f8459d4be98",
     "6f37d60a9f68bc97",
     "760f538b2ffcc572",
@@ -5118,9 +5286,12 @@
    ]
   },
   "octo-distributedEventHub": {
-   "agentsMd": false,
+   "agentsMd": true,
    "claudeMd": true,
    "docHashes": [
+    "117bfeb1fbb74d05",
+    "60b4184963bb9c49",
+    "a5b2c45a90e4b7e6",
     "b5cb61e9179386b5",
     "ed40a5151a82b133"
    ]
@@ -5136,12 +5307,12 @@
    "docHashes": []
   },
   "octo-frontend-refinery-studio": {
-   "agentsMd": false,
+   "agentsMd": true,
    "claudeMd": true,
    "docHashes": [
-    "050dfdd0922f100a",
     "062911be7a750275",
     "0f818feceab1cdcb",
+    "140eef3ba41bdcf4",
     "2a50d8a630b5a821",
     "300a4df69f017d6b",
     "32f5239d36b86315",
@@ -5151,10 +5322,11 @@
     "6c837f8459d4be98",
     "8a7e5848f1a952bc",
     "8f30a13b811993f0",
+    "a24742f341268d56",
     "a9ca3cec6a63ce05",
     "c761304da9e01e8d",
     "de9945ad74f0937b",
-    "f3bbce59cea6018c",
+    "e7982365b1bed309",
     "fd2f3e43dd11fcf5",
     "ff7b18682078b321"
    ]
@@ -5400,18 +5572,27 @@
    ]
   },
   "octo-tools": {
-   "agentsMd": false,
+   "agentsMd": true,
    "claudeMd": true,
    "docHashes": [
+    "0265fcc48fa57abe",
     "2530fecd065670b0",
     "3513b12e95a62dd7",
     "3672100d780398d5",
+    "36fe9119fa778c8c",
     "3a6cc68cfb8981ac",
     "4633604c273386bf",
     "4787fe82c046b08b",
     "6c837f8459d4be98",
+    "6eb2babed23764a8",
+    "7678735c56a9c7ba",
+    "7cb46eff74009f54",
     "a2dbcee1cf269406",
+    "a357299d243fbcc6",
+    "c22885d97fa21ad9",
+    "ce4b2e4e158dae1a",
     "e84ea18148d3bef5",
+    "f1b83f1b8f4a73a4",
     "fdb00a1f4ca39a3a"
    ]
   }

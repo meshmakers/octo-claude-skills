@@ -2,6 +2,21 @@
 
 All notable changes to the octo-claude-skills plugin. Format loosely follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [0.28.25] — 2026-11-30
+
+### Fixed
+
+- **`pipeline-expert`** — the Dash0 example query of `Logger@1` in `references/node-reference-sdk.md` reads the tenant from `log_attributes['TenantId']`; `attributes[...]` is no column of the Dash0 `logs` table and the query failed (AB#9336).
+- **`octo-operator`** — the skill named the operator's `CLAUDE.md` as the source of its agent docs; that file is now a shim, so `SKILL.md` and `references/operator-internals.md` name `AGENTS.md` + `docs/` (AB#9741).
+
+### Added
+
+- **Name inventory** — `inventory/names.json` refreshed with `scripts/refresh_name_inventory.py`: it now lists `PostgreSqlWrite@1` and the nodes, cmdlets and octo-cli commands merged since 2026-11-27 (AB#9741).
+
+- **`pipeline-expert`** — `PostgreSqlWrite@1` (AB#10173, Feature AB#8674): new `### PostgreSqlWrite@1` section in `references/node-reference-mesh.md` (after `SftpUpload@1`) and a Load table row in `SKILL.md` (in the `SftpUpload@1` row), checked against `Sdk.PostgreSqlNodes`. The new `###` heading under "Load Nodes" is a page boundary of the System.Ai.Builder page plan.
+- **Drift check** — `scripts/check_skill_drift.py` no longer reports PowerShell script file names as unknown cmdlets: a `Verb-Noun` after a path separator (`/`, `\`) or directly before `.ps1`/`.psm1`/`.psd1` is a file name (AB#9919). New fixture test: `src/scripts/Install-Foo.ps1` and `.\Remove-Bar.ps1` give no finding, a bare unknown `Remove-Bar` still does.
+- **`octo-operator`** — names the kind test-cluster scripts again (`src/scripts/Create-KindTestCluster.ps1`, `src/scripts/Remove-KindTestCluster.ps1`); the AB#9798 paraphrase existed only for the false finding (AB#9919).
+
 ## [0.28.24] — 2026-11-27
 
 ### Fixed

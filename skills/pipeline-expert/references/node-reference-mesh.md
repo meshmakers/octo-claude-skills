@@ -1591,6 +1591,59 @@ Upload a file to a remote SFTP server. The file content is referenced by RtId fr
   fileRtIdPath: $.report.fileRtId
 ```
 
+### PostgreSqlWrite@1
+
+Upsert or delete rows of a table of an **external PostgreSQL database** by key. All rows of one execution are written in **one transaction**: a rejected row rolls the batch back, no row is written and the execution ends as Failed with the database error (SQLSTATE, condition name, constraint, row index; never a row value or the password). No retry. Implemented in the communication SDK package `Meshmakers.Octo.Sdk.PostgreSqlNodes` and registered by the Mesh Adapter.
+
+| Property | Type | Default | Description |
+|----------|------|---------|-------------|
+| `serverConfiguration` | string | required | Well-known name of a `System.Communication/PostgreSqlConfiguration` linked to the pipeline with `Uses` (`Host`, `Port`, `Database`, `Username`, `Password` (Secret), `TlsMode`) |
+| `table` | string | required | `table` or `schema.table`; ASCII letters, digits, `_`, `$`; quoted, so case-sensitive |
+| `operation` | enum | required | `Upsert` or `Delete`, no default |
+| `path` | string | required | Rows: an array is one batch, an object is one row; an empty array is a no-op |
+| `keyColumns` | list | required | Columns that identify a row; each must also be listed in `columns` |
+| `columns` | list | required | `column` plus exactly one of `value` (constant) and `valuePath` (relative to the row); optional `dbType` (`Text`, `Boolean`, `Integer`, `BigInt`, `Numeric`, `DoublePrecision`, `Uuid`, `Date`, `Time`, `Timestamp`, `TimestampTz`, `Json`, `Jsonb`) casts the value |
+
+```yaml
+- type: PostgreSqlWrite@1            # upsert: needs a unique constraint on exactly the key columns
+  path: $.customers
+  serverConfiguration: crm-database
+  table: sales.customer
+  operation: Upsert
+  keyColumns: [tenant, customer_no]
+  columns:
+    - column: tenant
+      value: north
+    - column: customer_no
+      valuePath: $.number
+    - column: name
+      valuePath: $.name
+    - column: revenue
+      valuePath: $.revenue
+      dbType: Numeric
+
+- type: PostgreSqlWrite@1            # delete: uses only the key columns, the rest is ignored
+  path: $.obsoleteCustomers
+  serverConfiguration: crm-database
+  table: sales.customer
+  operation: Delete
+  keyColumns: [tenant, customer_no]
+  columns:
+    - column: tenant
+      value: north
+    - column: customer_no
+      valuePath: $.number
+```
+
+Rules and limits:
+
+- A missing or null value is written as `NULL`; a key column without a value fails the node before it connects. A Secret attribute reads as a marker and is refused (`RevealSecret@1` first). When a batch holds a key twice, the last row wins.
+- `TlsMode` is `VerifyFull` (0, certificate chain and host name verified), `Require` (1, encrypted, certificate **not** verified) or `Disable` (2); clear-text password authentication is served only with `VerifyFull`. `Port` unset or 0 means 5432. A changed configuration applies after the pipeline is deployed again.
+- One unpooled connection per execution: write the rows as one array instead of running the node per element of a `ForEach@1`. The key is `dbType`, not `type` (the YAML deserializer reserves `type`).
+- Honours dry run: the node checks its configuration and the rows, resolves the connection configuration, and connects and writes nothing (so a dry run does not prove the server is reachable).
+- **No ownership check** (an upsert overwrites, a delete removes any row with that key), no full sync, no retry of a failed execution and no resume of a watch, changes of associations alone do not trigger `FromWatchRtEntity@1`.
+- To mirror entities, watch with `FromWatchRtEntity@1` (`includeDeletes: true` with `Delete` in `updateTypes`), upsert on a change, and delete on both kinds of deletion: the default delete arrives as an update with `$.Document.RtState` `1` (key `$.Document.RtId`), an erase as `$.UpdateType` `8` with `$.Document` null and only `$.DocumentRtId`, so the table needs an `RtId` key column. Branch with `If@1` as in "Deletions in the source" above.
+
 ### GrafanaProvisionTenant@1
 
 Provision a Grafana organization and OctoMesh datasource for the current tenant. Creates the org if it does not exist and configures the datasource.

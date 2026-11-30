@@ -207,7 +207,7 @@ Simulation: `Simulation@1` is an **Extract** node (not Transform) — Bogus/Math
 | `ToWebhook@1` (SDK) | HTTP POST to external endpoint |
 | `ToDiscord@1` | Post message/embed/attachment to a Discord channel via a `DiscordConfiguration` entity |
 | `DeployPipeline@1` | Deploy another pipeline in the same DataFlow via the Communication Controller REST API |
-| `SendEMail@1`, `GenerateAndStoreReport@1`, `SftpUpload@1` | Email / report generation / SFTP upload |
+| `SendEMail@1`, `GenerateAndStoreReport@1`, `SftpUpload@1`, `PostgreSqlWrite@1` | Email / report generation / SFTP upload / upsert or delete rows of an external PostgreSQL table by key (one transaction, `PostgreSqlConfiguration` with Secret password) |
 | `GrafanaProvisionTenant@1` / `GrafanaDeprovisionTenant@1` | Provision / deprovision a tenant Grafana org |
 | **Crossing tenants** | only the three `GetRtEntities*` nodes and `ApplyChanges@2` reach the **parent**, a **sibling** or a direct **child** (`targetTenant` with `relation: Parent \| Sibling \| Child`; `targetTenants` with `relation: Child` for a consolidated read, `onRefused: Fail \| Report`, or the one-way master-data sync of `ApplyChanges@2`). The node identity must be `Caller` or `ServiceAccount` with rights provisioned **in the target**, never `System`; a refusal is `CROSS_TENANT_FORBIDDEN`. Settings, sync contract (`RtSyncOrigin`, `SYNC_OWNED_ENTITY`, `CROSS_TENANT_WRITE_FAILED`) and examples: `references/node-reference-mesh.md`, section "Cross-tenant settings". |
 
