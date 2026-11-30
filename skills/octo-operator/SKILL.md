@@ -12,7 +12,7 @@ allowed-tools:
 Developer-facing skill for the **Octo Communication Operator** (`octo-communication-operator`) and its companion chart repo (`octo-helm-core`). It provides the architecture map, the deploy-recovery behaviour, key testing seams, the Helm values model, the CRD-generation workflow, and the local kind developer loop so you can extend or debug the operator without reading the full repo docs cold.
 
 **Repos** (siblings in the OctoMesh monorepo checkout):
-- `octo-communication-operator` — the operator (.NET 10, KubeOps). Its agent docs are the source of truth for every section below: `CLAUDE.md` today, `AGENTS.md` + `docs/` once they move there. This skill names the section to read; it does not copy it.
+- `octo-communication-operator` — the operator (.NET 10, KubeOps). Its agent docs are the source of truth for every section below: `AGENTS.md` + `docs/` (`CLAUDE.md` there is only a shim). This skill names the section to read; it does not copy it.
 - `octo-helm-core` — the official Helm charts (CRDs, operator, core services, demo app).
 
 **Cross-references:**
@@ -20,7 +20,7 @@ Developer-facing skill for the **Octo Communication Operator** (`octo-communicat
 - `octo-agent` skill — debugging/build-chain investigation (DebugL NuGet, service health).
 - `octo-logs` skill — operator and workload logs of a deployed cluster.
 
-**Verify-before-claim:** confirm behaviour against source before asserting it — operator C# in `src/CommunicationOperator/`, chart YAML in `octo-helm-core/src/`, cmdlets in `octo-tools/modules/*.psm1`. Where the operator's `CLAUDE.md` and the code disagree (it still says `v1alpha1` and `AutoManagePools` in places), the code wins.
+**Verify-before-claim:** confirm behaviour against source before asserting it — operator C# in `src/CommunicationOperator/`, chart YAML in `octo-helm-core/src/`, cmdlets in `octo-tools/modules/*.psm1`. Where the operator's agent docs (`AGENTS.md`, `docs/`) and the code disagree, the code wins.
 
 ## What the Operator Is
 
