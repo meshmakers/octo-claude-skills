@@ -10,6 +10,8 @@ All notable changes to the octo-claude-skills plugin. Format loosely follows [Ke
 ### Added
 
 - **`pipeline-expert`** — `PostgreSqlWrite@1` (AB#10173, Feature AB#8674): new `### PostgreSqlWrite@1` section in `references/node-reference-mesh.md` (after `SftpUpload@1`) and a Load table row in `SKILL.md` (in the `SftpUpload@1` row), checked against `Sdk.PostgreSqlNodes`. The new `###` heading under "Load Nodes" is a page boundary of the System.Ai.Builder page plan.
+- **Drift check** — `scripts/check_skill_drift.py` no longer reports PowerShell script file names as unknown cmdlets: a `Verb-Noun` after a path separator (`/`, `\`) or directly before `.ps1`/`.psm1`/`.psd1` is a file name (AB#9919). New fixture test: `src/scripts/Install-Foo.ps1` and `.\Remove-Bar.ps1` give no finding, a bare unknown `Remove-Bar` still does.
+- **`octo-operator`** — names the kind test-cluster scripts again (`src/scripts/Create-KindTestCluster.ps1`, `src/scripts/Remove-KindTestCluster.ps1`); the AB#9798 paraphrase existed only for the false finding (AB#9919).
 
 ## [0.28.24] — 2026-11-27
 

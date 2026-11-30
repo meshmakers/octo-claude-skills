@@ -214,6 +214,15 @@ class ScannerRulesTest(unittest.TestCase):
         self.assertEqual([(f["line"], f["kind"], f["name"]) for f in json.loads(out)["findings"]],
                          [(8, "cmdlet", "Clone-DemoRepos")])
 
+    def test_script_file_names_are_no_cmdlets_but_a_bare_unknown_cmdlet_still_is(self):
+        # AB#9919: a name after a path separator or before a PowerShell extension is a script file.
+        body = ("Run `src/scripts/Install-Foo.ps1` first, then `.\\Remove-Bar.ps1`,\n"
+                "`Remove-Bar.PS1`, `Get-Baz.psm1` and `New-Qux.psd1` (modules), `scripts\\Set-Quux` too.\n"
+                "A bare `Remove-Bar` is a cmdlet,\n"
+                "and so is `Remove-Bar.ps1x` (no PowerShell extension).")
+        self.assertEqual(self.findings(body),
+                         [(7, "cmdlet", "Remove-Bar"), (8, "cmdlet", "Remove-Bar")])
+
     def test_every_verb_of_the_committed_inventory_is_kept_statically(self):
         # A refresh that brings a cmdlet with a new non-approved verb fails here until the verb is added to
         # OCTO_TOOLS_VERBS; otherwise renaming that cmdlet later would take the verb out of the check.
