@@ -2,6 +2,12 @@
 
 All notable changes to the octo-claude-skills plugin. Format loosely follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased]
+
+### Fixed
+
+- **`pipeline-expert`** — the Dash0 example query of `Logger@1` in `references/node-reference-sdk.md` reads the tenant from `log_attributes['TenantId']`; `attributes[...]` is no column of the Dash0 `logs` table and the query failed (AB#9336).
+
 ## [0.28.24] — 2026-11-27
 
 ### Fixed
