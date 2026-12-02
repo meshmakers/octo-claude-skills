@@ -2,6 +2,14 @@
 
 All notable changes to the octo-claude-skills plugin. Format loosely follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [0.28.28] — 2026-12-02
+
+### Fixed
+
+- Move the Codex manifest to `.codex-plugin/plugin.json`, where codex-cli reads it (a root `plugin.json` is not read),
+  at the version of `.claude-plugin/plugin.json`, with an empty `.codex-plugin/hooks.json` so Codex does not run the
+  Claude session-start hooks (AB#10298).
+
 ## [0.28.27] — 2026-12-02
 
 ### Added
@@ -12,13 +20,6 @@ All notable changes to the octo-claude-skills plugin. Format loosely follows [Ke
 ### Changed
 
 - **`octo-devtools`** — new section "Agent instruction files (AGENTS.md)": questions about agent instructions, `AGENTS.md` and `Test-OctoAgentDocs` go to the octo-tools readme, section "Agent instruction files"; the skill lists only the cmdlet names and copies no rule list. "Not covered here" points to octo-tools `AGENTS.md` instead of its `CLAUDE.md`, which is a shim now.
-## [0.28.28] — 2026-12-02
-
-### Fixed
-
-- Move the Codex manifest to `.codex-plugin/plugin.json`, where codex-cli reads it (a root `plugin.json` is not read),
-  at the version of `.claude-plugin/plugin.json`, with an empty `.codex-plugin/hooks.json` so Codex does not run the
-  Claude session-start hooks (AB#10298).
 
 ## [0.28.26] — 2026-12-02
 
