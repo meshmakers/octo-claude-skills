@@ -2,6 +2,14 @@
 
 All notable changes to the octo-claude-skills plugin. Format loosely follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased]
+
+### Fixed
+
+- Move the Codex manifest to `.codex-plugin/plugin.json`, where codex-cli reads it (a root `plugin.json` is not read),
+  at the version of `.claude-plugin/plugin.json`, with an empty `.codex-plugin/hooks.json` so Codex does not run the
+  Claude session-start hooks (AB#10298).
+
 ## [0.28.26] — 2026-12-02
 
 ### Added
