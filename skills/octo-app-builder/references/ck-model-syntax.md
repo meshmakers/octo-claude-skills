@@ -185,7 +185,10 @@ Rules to build by:
 3. **The owner attribute cannot be `Hidden` or `MethodOnly`** (compiler message 105); rule 1 protects it.
 4. **Moving from one String owner to a list:** add the `StringArray` attribute, point `ownerAttributePath` at it in a
    new minor model version, let the method write the list, run it once for every record in the same deployment (until
-   then owner-scoped users do not see the record), and remove the old attribute in the next version.
+   then owner-scoped users do not see the record), and remove the old attribute in the next version. The method builds
+   the list from the stored links only: where the current String owner has no stored link, the list comes out without
+   it and that owner loses access. Before the run, give every String owner a link, or let the migration put the String
+   value into the list; check that each list holds its former owner before removing the old attribute.
 
 ## Complete example: tickets with a status, each belonging to exactly one customer
 
