@@ -32,7 +32,10 @@ claude plugin install octo-claude-skills
 
 ## Codex
 
-The portable `plugin.json` exposes the same `skills/` directory as `octo-skills`. Add a Codex marketplace with a local source entry named `octo-skills` pointing to this checkout, then install from that marketplace:
+The Codex manifest `.codex-plugin/plugin.json` exposes the same `skills/` directory as `octo-skills`. Codex reads
+it before `.claude-plugin/plugin.json` (a root `plugin.json` is not read, codex-cli 0.172); it carries the version of
+`.claude-plugin/plugin.json`, which only the docs batch sets, and points Codex to an empty
+`.codex-plugin/hooks.json`, so the Claude session-start hooks in `hooks/hooks.json` do not run in Codex. Add a Codex marketplace with a local source entry named `octo-skills` pointing to this checkout, then install from that marketplace:
 
 ```bash
 codex plugin marketplace add <marketplace-directory>
