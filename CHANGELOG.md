@@ -12,6 +12,11 @@ All notable changes to the octo-claude-skills plugin. Format loosely follows [Ke
 ### Changed
 
 - **`octo-devtools`** — new section "Agent instruction files (AGENTS.md)": questions about agent instructions, `AGENTS.md` and `Test-OctoAgentDocs` go to the octo-tools readme, section "Agent instruction files"; the skill lists only the cmdlet names and copies no rule list. "Not covered here" points to octo-tools `AGENTS.md` instead of its `CLAUDE.md`, which is a shim now.
+## [Unreleased]
+
+### Added
+
+- **`pipeline-expert`** — `GenerateAndStoreReport@1` in `references/node-reference-mesh.md`: new property `outputFormat` (`Pdf`, `PdfA`, `Xlsx`, `Docx`) with the confirmation and failure behaviour per format and an example with `GetFileSystemContent@1`; `reportDefinitionUri` and `reportFileNamePrefix` are required (the node fails without them), `relatedRtId` and `relatedCkTypeIdPath` are listed, and the response shape is named (AB#8682).
 
 ## [0.28.25] — 2026-11-30
 
