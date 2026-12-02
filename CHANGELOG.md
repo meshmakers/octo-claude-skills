@@ -22,6 +22,11 @@ All notable changes to the octo-claude-skills plugin. Format loosely follows [Ke
 - **`pipeline-expert`** — `PostgreSqlWrite@1` (AB#10173, Feature AB#8674): new `### PostgreSqlWrite@1` section in `references/node-reference-mesh.md` (after `SftpUpload@1`) and a Load table row in `SKILL.md` (in the `SftpUpload@1` row), checked against `Sdk.PostgreSqlNodes`. The new `###` heading under "Load Nodes" is a page boundary of the System.Ai.Builder page plan.
 - **Drift check** — `scripts/check_skill_drift.py` no longer reports PowerShell script file names as unknown cmdlets: a `Verb-Noun` after a path separator (`/`, `\`) or directly before `.ps1`/`.psm1`/`.psd1` is a file name (AB#9919). New fixture test: `src/scripts/Install-Foo.ps1` and `.\Remove-Bar.ps1` give no finding, a bare unknown `Remove-Bar` still does.
 - **`octo-operator`** — names the kind test-cluster scripts again (`src/scripts/Create-KindTestCluster.ps1`, `src/scripts/Remove-KindTestCluster.ps1`); the AB#9798 paraphrase existed only for the false finding (AB#9919).
+## [Unreleased]
+
+### Added
+
+- **`octo-app-builder`** — `references/ck-model-syntax.md` gains the section "Record owners: one owner or an owner list" (AB#9436): `ownerAttributePath` on a `String` or, new, a `StringArray` attribute (several owners per record, engine 3.5.90 or later), where owned-only policies apply, the owner-scoped caller cannot change owners (message 10106), the CK method keeps the list current, the owner attribute cannot be `Hidden`/`MethodOnly` (message 105), and the move from one String owner to a list.
 
 ## [0.28.24] — 2026-11-27
 

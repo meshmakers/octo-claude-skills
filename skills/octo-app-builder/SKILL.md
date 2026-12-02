@@ -257,7 +257,8 @@ under `LoadedCkModels`, no warnings. A silent no-op with `WasSkipped` means the
 - [references/app-workload.md](references/app-workload.md) — Application entity,
   property-walker chart contract, proxy server pattern, image + deploy loop.
 - [references/ck-model-syntax.md](references/ck-model-syntax.md) — enums, association
-  roles and multiplicities in the CK model source, their runtime errors, the public JSON schemas.
+  roles and multiplicities in the CK model source, their runtime errors, record owners for owned-only
+  policies (one owner or an owner list), the public JSON schemas.
 - [references/draft-and-validate.md](references/draft-and-validate.md) — mandate
   (models and pipelines, never free code), the generate-and-validate loop, confirm before import.
 - [references/custom-frontend.md](references/custom-frontend.md) — own Angular app from
