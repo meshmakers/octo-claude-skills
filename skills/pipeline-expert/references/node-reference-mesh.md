@@ -1110,17 +1110,32 @@ Extract text and data from PDFs using OCR.
 
 ### GenerateAndStoreReport@1
 
-Generate reports via reporting service and store to file system.
+Generate a report via the reporting service and store it in the file system. The node authenticates as the adapter and calls `{tenantId}/v1/reports/generateAndStore`, or `generateAndStoreWithRelatedEntity` when a related entity is set.
 
 | Property | Type | Default | Description |
 |----------|------|---------|-------------|
-| `fileSystemFolderUri` | string | `/` | Folder path for reports |
-| `reportDefinitionUri` | string | optional | URI of report template |
-| `reportFileNamePrefix` | string | optional | Prefix for generated file |
-| `relatedRtIdPath` | string | optional | JSONPath to related entity RtId |
-| `relatedCkTypeId` | string | optional | Static related CK type |
-| `reportParameters` | array | optional | Report parameters: `{name, value, valuePath}` |
-| `targetPath` | string | required | Where to store response |
+| `fileSystemFolderUri` | string | `/` | Folder path for reports (required, not empty) |
+| `reportDefinitionUri` | string | required | URI of report template |
+| `reportFileNamePrefix` | string | required | Prefix for generated file; date and time are added to the name |
+| `outputFormat` | enum | `Pdf` | `Pdf`, `PdfA` (PDF/A-2b), `Xlsx` or `Docx`, case-insensitive; an unknown value makes the definition unreadable. Left out or `null` means `Pdf` |
+| `relatedRtIdPath` / `relatedRtId` | string / id | optional | JSONPath to / static RtId of the related entity |
+| `relatedCkTypeId` / `relatedCkTypeIdPath` | string | optional | Static related CK type / JSONPath to it |
+| `reportParameters` | array | optional | Report parameters: `{name, value, valuePath}`. The name `outputFormat` is reserved and fails the node |
+| `targetPath` | string | required | Where to store the response: `{fileSystemRtId, reportUri, outputFormat}` |
+
+`Pdf` (or no `outputFormat`) sends no format parameter, so the node works against every report service. Any other format is sent as `outputFormat`, and the node then requires the answer to confirm exactly that format: an answer without it, with another one, or one that is not a JSON object fails the execution and writes nothing to `targetPath` (a report service without the parameter ignores it and stores a PDF). For these formats every failed request fails the execution too (any non-success status, an exception while sending or reading); for `Pdf` a failed request is logged and the branch stops, the next node does not run. The service refuses `PdfA`, `Xlsx` and `Docx` when a report item fails (nothing is stored); `Pdf` keeps the error text in the document. Read the stored file with `GetFileSystemContent@1` and `rtIdPath: <targetPath>.fileSystemRtId` (with `targetPath: $.report`: `$.report.fileSystemRtId`).
+
+```yaml
+- type: GenerateAndStoreReport@1
+  reportDefinitionUri: /demo/invoice.trdp
+  fileSystemFolderUri: /invoices
+  reportFileNamePrefix: invoice-
+  outputFormat: PdfA
+  targetPath: $.report
+- type: GetFileSystemContent@1
+  rtIdPath: $.report.fileSystemRtId
+  targetPath: $.file.data
+```
 
 ### AnthropicAiQuery@1
 

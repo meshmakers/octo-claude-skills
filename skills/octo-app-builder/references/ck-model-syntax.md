@@ -1,4 +1,4 @@
-# CK model source: enums, association roles and multiplicities
+# CK model source: enums, association roles, multiplicities and record owners
 
 How to declare an enum, an association role and its multiplicities in the source folder `ConstructionKit/` of a
 CK model, how a type uses them, and what the multiplicities do at runtime. The minimal three-file layout
@@ -135,6 +135,60 @@ The runtime engine checks them on every write of entities and associations (Grap
 
 The mandatory check on create applies to the origin only: a target whose `inboundMultiplicity` is `One` can be
 created without an origin. Put a mandatory relation on the type that must have it, as its outbound end.
+
+## Record owners: one owner or an owner list
+
+A data policy with the scope `OwnedOnly` reaches only the records the caller owns. The type decides the owner with
+`ownerAttributePath` (the `name` of an attribute on the type, a dotted path through single-valued records allowed):
+
+| `ownerAttributePath` | Owner |
+|---|---|
+| not declared | the user who created the record (`rtCreatedBy`) |
+| a `String` attribute (`AssigneeId`, `Owner.UserId`) | the user whose subject id is stored there |
+| a `StringArray` attribute (`OwnerUserIds`) | every user whose subject id is in the list (owner list) |
+
+Use an owner list when one record belongs to several users (a patient treated by several therapists):
+
+```yaml
+# attributes/caseFile.yaml
+attributes:
+  - id: CaseFileOwnerUserIds
+    valueType: StringArray
+    description: "Subject ids of the users who own the case file"
+```
+
+```yaml
+# types/caseFile.yaml (excerpt)
+- typeId: CaseFile
+  derivedFromCkTypeId: ${System}/Entity
+  ownerAttributePath: OwnerUserIds
+  attributes:
+    - id: ${this}/CaseFileOwnerUserIds
+      name: OwnerUserIds
+      isOptional: true
+```
+
+Each listed user reads, writes and calls methods on the record; another user with the same owner-scoped role gets
+"not found"; a role with a policy of the scope `All` sees every record. A record without owners is visible to nobody
+with an owner-scoped role. The rules apply to GraphQL queries and counts, navigation, exports, CK method calls on the
+record, downloads of its files and the caller's RT import. A model with a `StringArray` owner needs engine 3.5.90 or
+later; the compiler raises the model's `minEngineVersion` by itself.
+
+Rules to build by:
+
+1. **An owner-scoped caller cannot change the owners.** A create must list only the caller, an update must keep the
+   stored list (any order). Otherwise the whole change fails with message 10106. Only a role with a policy of the scope
+   `All`, or a CK method whose handler runs with service rights, sets or changes owners.
+2. **A method keeps the list current.** The platform does not derive the list from associations. The CK method that
+   changes the relation (assign or remove a therapist) rewrites the list from the stored links; its handler never takes
+   the list from a caller parameter. A link written without that method leaves the list stale until the method runs.
+3. **The owner attribute cannot be `Hidden` or `MethodOnly`** (compiler message 105); rule 1 protects it.
+4. **Moving from one String owner to a list:** add the `StringArray` attribute, point `ownerAttributePath` at it in a
+   new minor model version, let the method write the list, run it once for every record in the same deployment (until
+   then owner-scoped users do not see the record), and remove the old attribute in the next version. The method builds
+   the list from the stored links only: where the current String owner has no stored link, the list comes out without
+   it and that owner loses access, then or at the next assign or remove. Before the run, give every String owner a
+   stored link; check that each list holds its former owner before removing the old attribute.
 
 ## Complete example: tickets with a status, each belonging to exactly one customer
 
