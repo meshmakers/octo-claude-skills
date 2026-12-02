@@ -187,8 +187,8 @@ Rules to build by:
    new minor model version, let the method write the list, run it once for every record in the same deployment (until
    then owner-scoped users do not see the record), and remove the old attribute in the next version. The method builds
    the list from the stored links only: where the current String owner has no stored link, the list comes out without
-   it and that owner loses access. Before the run, give every String owner a link, or let the migration put the String
-   value into the list; check that each list holds its former owner before removing the old attribute.
+   it and that owner loses access, then or at the next assign or remove. Before the run, give every String owner a
+   stored link; check that each list holds its former owner before removing the old attribute.
 
 ## Complete example: tickets with a status, each belonging to exactly one customer
 
