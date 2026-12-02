@@ -7,6 +7,11 @@ All notable changes to the octo-claude-skills plugin. Format loosely follows [Ke
 ### Added
 
 - Add a portable Codex package and route the OctoMesh workflows through installed sibling skills and the configured client connectors (AB#10298).
+## [Unreleased]
+
+### Changed
+
+- **`octo-devtools`** — new section "Agent instruction files (AGENTS.md)": questions about agent instructions, `AGENTS.md` and `Test-OctoAgentDocs` go to the octo-tools readme, section "Agent instruction files"; the skill lists only the cmdlet names and copies no rule list. "Not covered here" points to octo-tools `AGENTS.md` instead of its `CLAUDE.md`, which is a shim now.
 
 ## [0.28.25] — 2026-11-30
 

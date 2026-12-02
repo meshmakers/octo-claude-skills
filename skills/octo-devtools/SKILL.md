@@ -272,9 +272,13 @@ Both cluster-access cmdlets read their addresses from your octo-tools config and
 | `Sync-YamlTemplates` | Sync CI/CD YAML templates | Mutating |
 | `Update-MeshmakerVersion` | Bump version numbers | Mutating |
 
+### Agent instruction files (AGENTS.md)
+
+Questions about agent instructions, `AGENTS.md`, `docs/*.md` frontmatter, migrating a `CLAUDE.md`, or a red agent-docs CI step: read octo-tools `readme.md`, section "Agent instruction files". It holds the workflow, the frontmatter form, the overrides and how to fix a CI finding; this skill keeps no copy of the rules. Cmdlets: `Initialize-OctoAgentDocs`, `Test-OctoAgentDocs` (`-Fix`, `-Explain`).
+
 ### Not covered here
 
-The profile loads further octo-tools modules this skill does not drive: the AGENTS.md tooling (`Initialize-OctoAgentDocs`, `Test-OctoAgentDocs`), the octo-devstack daemon management (`Start-OctoDevStackDaemon`, `Stop-OctoDevStackDaemon`, `Install-OctoDevStackDaemonService`, `Uninstall-OctoDevStackDaemonService`), `Invoke-StarOrgRepos` (GitHub stars), and cmdlets the build and install cmdlets call themselves (`Sync-OctoCkIntermediateVersions`, `Update-OctoCrateDb`, the local S3 store cmdlets of `Install-OctoKubernetes`). The remaining module files are internal helpers (JSON output, build stamps, catalog refresh, lane settings). The full, current list with parameters is octo-tools `CLAUDE.md` ("Common Development Commands") and `readme.md`.
+The profile loads further octo-tools modules this skill does not drive: the octo-devstack daemon management (`Start-OctoDevStackDaemon`, `Stop-OctoDevStackDaemon`, `Install-OctoDevStackDaemonService`, `Uninstall-OctoDevStackDaemonService`), `Invoke-StarOrgRepos` (GitHub stars), and cmdlets the build and install cmdlets call themselves (`Sync-OctoCkIntermediateVersions`, `Update-OctoCrateDb`, the local S3 store cmdlets of `Install-OctoKubernetes`). The remaining module files are internal helpers (JSON output, build stamps, catalog refresh, lane settings). The full, current list with parameters is octo-tools `AGENTS.md` and `readme.md`.
 
 ## When the octo-devstack MCP server is available
 
