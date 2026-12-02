@@ -54,11 +54,11 @@ If the branch doesn't exist locally, suggest `git -C <repo> fetch origin <branch
 
 ### Step 2 — Generate the DSL
 
-Run the parser. It reads YAMLs via `git show <branch>:<path>` so the user's working tree is untouched:
+Run the parser. It reads YAMLs via `git show <branch>:<path>` so the user's working tree is untouched. In Claude Code, derive the skill directory from `${CLAUDE_PLUGIN_ROOT}/skills/octo-ck-miro`. In Codex, use the absolute directory containing this loaded `SKILL.md`.
 
 ```bash
-bash ${CLAUDE_PLUGIN_ROOT}/skills/octo-ck-miro/scripts/run_python.sh \
-  ${CLAUDE_PLUGIN_ROOT}/skills/octo-ck-miro/scripts/ck_to_miro.py \
+bash "<octo-ck-miro-skill-directory>/scripts/run_python.sh" \
+  "<octo-ck-miro-skill-directory>/scripts/ck_to_miro.py" \
   --repo <repo-path> --branch <branch> [--ck <single-ck>]
 ```
 
@@ -83,6 +83,8 @@ Output (stdout, JSON):
 Parse this JSON into memory. It is the single source of truth for all the Miro calls.
 
 ### Step 3 — Resolve the Miro board
+
+Use the Miro tool names shown below in Claude Code. In Codex, discover the configured Miro connector and map its board, UML diagram and document operations by their descriptions and schemas. If the required operations are unavailable, report the missing connector capability and keep the generated DSL as the read-only result. Keep the target and confirmation steps for any board changes.
 
 If the user picked **new board**:
 1. Suggest a name like `Octo CKs — <branch> (<date>)` and confirm.

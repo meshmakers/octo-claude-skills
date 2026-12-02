@@ -1,0 +1,31 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "octo-skills",
+  "version": "0.28.26",
+  "description": "OctoMesh platform workflows for CLI operations, development, data models, pipelines, deployment, and operations.",
+  "author": {
+    "name": "Meshmakers",
+    "email": "reimar.klammer@meshmakers.io"
+  },
+  "homepage": "https://github.com/meshmakers/octo-claude-skills",
+  "repository": "https://github.com/meshmakers/octo-claude-skills",
+  "keywords": [
+    "octomesh",
+    "data-mesh",
+    "octo-cli",
+    "construction-kit",
+    "etl-pipelines",
+    "azure-devops",
+    "mcp",
+    "kubernetes",
+    "miro",
+    "uml"
+  ],
+  "extensions": {
+    "com.openai": {
+      "hooks": {
+        "hooks": {}
+      }
+    }
+  }
+}

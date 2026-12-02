@@ -13,7 +13,9 @@ detail work routes to sibling skills.
 
 ## Routing
 
-| For... | Use |
+In Claude Code, use the listed Skill call. In Codex, take the sibling's name from that call and read `../<skill-name>/SKILL.md` relative to this skill's directory. Keep the original request, target environment and approval requirements. If the sibling is unavailable, report it before attempting the delegated operation.
+
+| For... | Sibling skill (Claude Code invocation) |
 |---|---|
 | Pipeline YAML node details, DataContext semantics, validation | `Skill("pipeline-expert", ...)` |
 | octo-cli flag details, CK/RT exploration, deploy/status commands | `Skill("octo", ...)` |

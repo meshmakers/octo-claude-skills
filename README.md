@@ -30,6 +30,19 @@ claude plugin marketplace add meshmakers/octo-claude-skills
 claude plugin install octo-claude-skills
 ```
 
+## Codex
+
+The portable `plugin.json` exposes the same `skills/` directory as `octo-skills`. Add a Codex marketplace with a local source entry named `octo-skills` pointing to this checkout, then install from that marketplace:
+
+```bash
+codex plugin marketplace add <marketplace-directory>
+codex plugin add octo-skills@<marketplace-name>
+```
+
+Select the `octo-skills:octo` skill for an OctoMesh request. In Codex it opens the selected sibling's `SKILL.md` from the installed package and follows its instructions. Skills that require an MCP server use the client's configured connection. Configure it separately when needed.
+
+Codex skips the Claude session-start hooks. Install the prerequisites below before invoking a skill that needs them. The skill confirmation rules apply in both clients. Configure Codex and MCP permissions separately for any executable enforcement.
+
 ## Updates
 
 New versions are released through the marketplace (the `version` in `.claude-plugin/plugin.json` on `main`; the
