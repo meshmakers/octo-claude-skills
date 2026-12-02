@@ -10,9 +10,9 @@ allowed-tools:
 
 ## Overview
 
-Single entry point for OctoMesh development operations: `/octo-devtools <natural language>`
+Start with `/octo-devtools <natural language>` in Claude Code or select `octo-skills:octo-devtools` in Codex.
 
-Claude translates the user's intent into the appropriate PowerShell cmdlet from `octo-tools/modules/profile.ps1` — with safety checks for destructive operations and warnings for interactive/session-blocking commands.
+The skill translates the user's intent into the appropriate PowerShell cmdlet from `octo-tools/modules/profile.ps1` — with safety checks for destructive operations and warnings for interactive/session-blocking commands.
 
 ## Prerequisites
 
@@ -23,15 +23,15 @@ Claude translates the user's intent into the appropriate PowerShell cmdlet from 
 
 ## Invocation Pattern
 
-All commands are executed through the wrapper script, which loads the OctoMesh profile automatically:
+Run shell cmdlets through the wrapper script, which loads the OctoMesh profile. In Claude Code, derive the skill directory from `${CLAUDE_PLUGIN_ROOT}/skills/octo-devtools`. In Codex, use the absolute directory containing this loaded `SKILL.md`. Keep the working directory at the workspace root.
 
 ```bash
-bash "${CLAUDE_PLUGIN_ROOT}/skills/octo-devtools/scripts/run_pwsh.sh" '<PowerShell command>'
+bash "<octo-devtools-skill-directory>/scripts/run_pwsh.sh" '<PowerShell command>'
 ```
 
 **CRITICAL — quoting and path examples:**
-- CORRECT: `bash "${CLAUDE_PLUGIN_ROOT}/skills/octo-devtools/scripts/run_pwsh.sh" 'Get-AllGitRepStatus'`
-- CORRECT: `bash "${CLAUDE_PLUGIN_ROOT}/skills/octo-devtools/scripts/run_pwsh.sh" 'Invoke-BuildAll -configuration DebugL -excludeFrontend $true'`
+- CORRECT: `bash "<octo-devtools-skill-directory>/scripts/run_pwsh.sh" 'Get-AllGitRepStatus'`
+- CORRECT: `bash "<octo-devtools-skill-directory>/scripts/run_pwsh.sh" 'Invoke-BuildAll -configuration DebugL -excludeFrontend $true'`
 - WRONG: `bash "..." "Invoke-BuildAll -excludeFrontend $true"` (double quotes — bash eats `$true`!)
 - WRONG: `pwsh -Command "Get-AllGitRepStatus"` (profile not loaded!)
 - WRONG: `cd ... && bash scripts/run_pwsh.sh '...'` (causes permission prompts!)
@@ -278,7 +278,7 @@ The profile loads further octo-tools modules this skill does not drive: the AGEN
 
 ## When the octo-devstack MCP server is available
 
-octo-devstack is a local MCP daemon (it lives in octo-tools `devstack/`) that runs builds, test runs and the local stack for several Claude Code sessions on one machine. When its tools are available (`mcp__…octo-devstack__*`), they are an optional route that replaces the shell cmdlets below; without them the cmdlets of this skill stay the way, with `Start-Octo -nonInteractive $true` as the fallback for services.
+octo-devstack is a local MCP daemon (it lives in octo-tools `devstack/`) that runs builds, test runs and the local stack for several coding-agent sessions on one machine. Discover the active connector under `octo-devstack` and use the operations below when available. The shell cmdlets remain available where local operating rules allow them, with `Start-Octo -nonInteractive $true` for direct service startup.
 
 | Shell cmdlet | octo-devstack tool |
 |---|---|
@@ -308,7 +308,7 @@ Rules of the route: a lane holds its own stack; any change to the **shared** sta
 
 ### Service startup — non-interactive is the agent default — CRITICAL
 
-`Start-Octo` blocks the session waiting for a keypress **only when `-nonInteractive` is not set**. When Claude (or any agent / CI job) starts services it MUST ALWAYS run:
+`Start-Octo` blocks the session waiting for a keypress **only when `-nonInteractive` is not set**. When an agent or CI job starts services it MUST ALWAYS run:
 
 ```
 Start-Octo -nonInteractive $true -configuration DebugL

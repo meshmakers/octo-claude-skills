@@ -14,7 +14,9 @@ these instructions to them.
 
 ## Routing
 
-| For... | Use |
+In Claude Code, use the listed Skill call. In Codex, take the sibling's name from that call and read `../<skill-name>/SKILL.md` relative to this skill's directory. Keep the original request, target environment and approval requirements. If the sibling is unavailable, report it before attempting the delegated operation.
+
+| For... | Sibling skill (Claude Code invocation) |
 |---|---|
 | Building the app/blueprint artifacts in the first place | `Skill("octo-app-builder", ...)` |
 | Individual octo-cli commands, status checks, tenant admin | `Skill("octo", ...)` |

@@ -11,14 +11,13 @@ allowed-tools:
 
 ## Overview
 
-Single entry point: `/octo <natural language>`
-Claude infers the correct `octo-cli` command from the user's intent, resolves context (environment, tenant, auth status), and executes it — with confirmation for mutating operations.
+Start with `/octo <natural language>` in Claude Code or select the `octo-skills:octo` skill in Codex. Resolve the environment, tenant and authentication before using the CLI. Keep the confirmation gates below for mutations.
 
 ## Routing — Check Before Proceeding
 
-This skill is the hub for all OctoMesh tasks. Before doing any work, check if the user's request belongs to a specialized sibling skill. If it does, invoke that skill immediately via the Skill tool and pass along the user's request — do NOT attempt to handle it here.
+Before doing any work, match the request to a sibling skill below. In Claude Code, use the listed Skill call. In Codex, take the skill name from that call and read `../<skill-name>/SKILL.md` relative to this skill's directory. Keep the user's request and context and follow that sibling's instructions, including its approval requirements. Resolve its references from its own directory. If the sibling is unavailable, report the missing skill before attempting the operation.
 
-| If the user's intent involves... | Invoke this skill instead |
+| If the user's intent involves... | Sibling skill (Claude Code invocation) |
 |---|---|
 | Building repos, `dotnet build`, starting/stopping services, Docker compose, git sync, NuGet packages, clean builds, dev environment setup, PowerShell cmdlets (`Invoke-Build`, `Start-Octo`, etc.) | `Skill("octo-devtools", args: "<user's request>")` |
 | Debugging bugs, investigating failures, CK model errors (`ResolveFailed`, `modelState`), inspecting MongoDB, selective builds to isolate issues, database backup/restore, service health checks, error logs, cascade failures | `Skill("octo-agent", args: "<user's request>")` |
@@ -349,7 +348,7 @@ When the user expresses one of these intents, resolve IDs, run the commands, and
 Full lifecycle — combines `pipeline-expert` (YAML) with `octo` operations:
 1. Clarify the data flow (trigger, transformations).
 2. **Pre-flight:** for each CK type the pipeline touches, run<!-- developer-machine --> `ck_explorer.py preflight <type> --for-import --insecure` or<!-- /developer-machine --> the MCP tool `get_type_schema` to discover exact attribute IDs + mandatory associations.
-3. Route to `pipeline-expert` via `Skill("pipeline-expert", ...)` for the YAML.
+3. Route to `pipeline-expert` for the YAML using the client-specific routing above.
 4. Discover the adapter: `GetAdapters --json` → adapter rtId.
 5. Create the runtime entities: `ImportRt -f <file> -w` (template below).
 6. `DeployPipeline --adapterId <id> --pipelineId <id> --file <yaml>` → verify `GetPipelineStatus --identifier <pipelineId> --json` = Deployed → test `ExecutePipeline --identifier <rtId>`. For cron triggers, `DeployTriggers`.
@@ -393,10 +392,10 @@ If a pipeline (especially HTTP-triggered) produces no results: `GetLatestPipelin
 
 Scripts live in this skill's `scripts/` subdirectory and read connection info (endpoint URL, tenant, auth token) from the effective context automatically. They address the **context's own tenant**, so they are not affected by the child-tenant token rule; to explore another tenant, point them at a context of that tenant (`OCTO_CLI_CONTEXT=<ctx>`). **Prerequisite:** the user must be authenticated (`octo-cli -c LogIn -i`); on a 401/403, prompt to re-authenticate.
 
-All Python scripts MUST be run through the venv wrapper, with absolute paths via `$CLAUDE_PLUGIN_ROOT`. The wrapper creates the venv and installs deps on first use. Never call `python`/`python3` directly and never `cd` into the skill directory (it triggers permission prompts and file-not-found errors). Throughout this reference, **`<RUN>`** is shorthand for the required prefix:
+Run Python scripts through the venv wrapper. The wrapper creates the venv and installs dependencies on first use. Use absolute paths and keep the current working directory. In Claude Code, derive the skill directory from `${CLAUDE_PLUGIN_ROOT}/skills/octo`. In Codex, use the directory of this loaded `SKILL.md`. **`<RUN>`** is shorthand for:
 
 ```
-<RUN> = bash "${CLAUDE_PLUGIN_ROOT}/skills/octo/scripts/run_python.sh" "${CLAUDE_PLUGIN_ROOT}/skills/octo/scripts/<script.py>"
+<RUN> = bash "<octo-skill-directory>/scripts/run_python.sh" "<octo-skill-directory>/scripts/<script.py>"
 ```
 
 So `<RUN> ck_explorer.py models` means run the full wrapper command with `ck_explorer.py models` as the script + args. Always expand `<RUN>` to the literal absolute-path form when executing.

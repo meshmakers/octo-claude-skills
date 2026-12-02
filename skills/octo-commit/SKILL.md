@@ -42,12 +42,14 @@ Structured workflow for committing finished work across OctoMesh repositories wi
 - Implementation latitude (permission to write code) does NOT imply push authority.
 - Statements like "I'll look at it later", "Ich schau's mir später an", "let me review first" mean **STOP** — do not push, do not open a PR. The user is taking a review checkpoint *before* the push.
 - Committing locally may be fine when asked; **pushing and PR creation always require a fresh, explicit go-ahead** ("push it", "create the PR", "ship it").
-- When in doubt, ask via **AskUserQuestion** before any `git push` / `gh pr create` / `az repos pr create`.
+- When in doubt, ask the user before any `git push` / `gh pr create` / `az repos pr create`.
 - **With `octo-claude-pm` installed**, its `agent-operating-rules` decide when an agent may push its own story branch and open the PR without asking (§2.2); everything they do not allow still needs the user's go in the current session.
+
+For questions and confirmations in this workflow, use `AskUserQuestion` in Claude Code. In Codex, use its user interaction tool when available, or ask directly in the conversation and wait for the user's response. Use the same approval checkpoint before any push or PR creation that requires approval.
 
 ## With octo-claude-pm installed
 
-When the plugin `octo-claude-pm` is installed, its `agent-operating-rules` §2 are the process rules and this skill does not restate them. Follow them for:
+When the PM plugin (`octo-claude-pm` in Claude Code, `octo-pm` in Codex) is installed, its `agent-operating-rules` §2 are the process rules and this skill does not restate them. Follow them for:
 
 - **Branch** — name, one branch and one PR per repository per Feature slice, docs in the same PR (§2.1).
 - **Verification and local review** — the recorded verification and the local review the verify gate checks (§2.2).
@@ -147,7 +149,7 @@ Gather context from (priority order):
 2. **Conversation history** -- what was discussed/implemented this session
 3. **Git diffs** -- `git diff` and `git diff --staged` in each changed repo
 
-If context is unclear, use **AskUserQuestion**:
+If context is unclear, ask the user:
 > "I found changes in [repos]. Can you briefly describe what you worked on?"
 
 ### Step 3: Read CLAUDE.md for Each Changed Repo
@@ -191,12 +193,12 @@ Issue, but **never create a new Issue**.
 If the search only finds a matching Epic or Feature, do not commit against it: get a User Story under the
 matching Feature as described below (or ask which Feature, if only the Epic matches).
 
-Present matching work items to the user with AskUserQuestion if multiple matches found.
+Present matching work items to the user if multiple matches were found.
 
 **If no matching work item exists:**
 
 - **New functionality needs a User Story.** With `octo-claude-pm` installed, an agent does not create it: it asks the Product Owner agent of the software part for the story (`backlog-conventions` §2, §12) and waits for its ID. Without the plugin, the user creates the story under the right Feature, with acceptance criteria.
-- **An agent creates only a Bug or a Task itself.** Ask the user whether to create one, then gather the following via AskUserQuestion:
+- **An agent creates only a Bug or a Task itself.** Ask the user whether to create one, then ask for the following:
 
 1. **Type**: Bug (defect) or Task (technical sub-step of a story)
 2. **Parent Feature** (required for a Bug): search open Features (WIQL below) and let the user pick.
@@ -294,7 +296,7 @@ dotnet test <solution>.sln --configuration DebugL
 npm run lint && npm test -- --watch=false            # Angular/frontend
 ```
 
-If build or tests fail, use **AskUserQuestion**:
+If build or tests fail, ask the user:
 > "Build/tests failed in [repo]: [error summary]. Fix first, or proceed anyway?"
 
 For significant changes, ask about documentation:
@@ -302,7 +304,7 @@ For significant changes, ask about documentation:
 
 ### Step 7: Review Checkpoint — Get Explicit Approval
 
-Before any `git push` / `gh pr create` / `az repos pr create`, you must have explicit approval **in the current session**. Show the user what will happen via **AskUserQuestion**:
+Before any `git push` / `gh pr create` / `az repos pr create`, you must have explicit approval **in the current session**. Show the user what will happen and wait for their response:
 
 > Ready to commit and push:
 > - **Repo:** [repo-name]
@@ -321,7 +323,7 @@ Build the commit message using the format `AB#<id> <Type>: <Description>` (type 
 
 **Co-Authored-By convention:** OctoMesh repos use a **model-specific** trailer of the form
 `Co-Authored-By: Claude <model name> <noreply@anthropic.com>` — not a bare `Claude`. Use the
-running model's name, e.g. `Co-Authored-By: Claude Opus 4.8 (1M context) <noreply@anthropic.com>`.
+running model's name, e.g. `Co-Authored-By: Claude Opus 4.8 (1M context) <noreply@anthropic.com>`. In Codex, use the actual model and the co-author address configured by the repository. If attribution is required and the identity is unknown, ask the user for it before committing.
 
 For each repo with changes:
 
@@ -333,7 +335,7 @@ git -C <repo> add <specific-files>
 git -C <repo> commit -m "$(cat <<'EOF'
 AB#<id> <Type>: <Description>
 
-Co-Authored-By: Claude Opus 4.8 (1M context) <noreply@anthropic.com>
+Co-Authored-By: <actual model and repository-approved address>
 EOF
 )"
 
@@ -384,7 +386,7 @@ AB#<id>
 - [ ] Unit + integration tests pass
 - [ ] Manual verification done
 
-Generated with [Claude Code](https://claude.ai/code)
+Generated with <actual client>
 EOF
 )"
 ```
@@ -436,7 +438,7 @@ is the sole Azure DevOps-hosted repo (`az repos pr create`). `pipeline-editor`, 
 **CRITICAL:** The local directory `docs` maps to the GitHub repo `reikla/ai-docs` (NOT `reikla/docs`).
 If unsure of a repo's remote, verify before pushing: `git -C <repo> remote get-url origin`.
 
-See `${CLAUDE_PLUGIN_ROOT}/skills/octo-commit/references/repo-remotes.md` for the full directory-to-remote table.
+See [repo-remotes.md](references/repo-remotes.md) for the full directory-to-remote table.
 
 ## Common Mistakes
 
@@ -454,7 +456,7 @@ See `${CLAUDE_PLUGIN_ROOT}/skills/octo-commit/references/repo-remotes.md` for th
 | Committing against an Epic or Feature | Reference a User Story / Bug / Task under the Feature (Step 4) |
 | Story or Bug without parent | Every new User Story / Bug needs a parent Feature (Sustain Feature for maintenance) |
 | Wrong team name | It's `Solutions Team` (plural), not "Solution Team" |
-| Bare Co-Authored-By | Use model-specific name: `Claude <model> <noreply@anthropic.com>` |
+| Bare Co-Authored-By | Use the actual model name and approved co-author address |
 | Wrong docs remote | `docs` dir -> `reikla/ai-docs`, not `reikla/docs` |
 | Missing upstream on new branch | First push needs `git push -u origin <branch>` |
 | Not reading CLAUDE.md | Always read before build/test/commit |
