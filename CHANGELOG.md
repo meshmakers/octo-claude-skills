@@ -7,7 +7,7 @@ All notable changes to the octo-claude-skills plugin. Format loosely follows [Ke
 ### Added
 
 - Add a portable Codex package and route the OctoMesh workflows through installed sibling skills and the configured client connectors (AB#10298).
-## [Unreleased]
+## [0.28.27] — 2026-12-02
 
 ### Changed
 
