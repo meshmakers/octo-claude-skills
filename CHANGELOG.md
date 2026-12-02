@@ -2,21 +2,22 @@
 
 All notable changes to the octo-claude-skills plugin. Format loosely follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [0.28.27] — 2026-12-02
+
+### Added
+
+- **`pipeline-expert`** — `GenerateAndStoreReport@1` in `references/node-reference-mesh.md`: new property `outputFormat` (`Pdf`, `PdfA`, `Xlsx`, `Docx`) with the confirmation and failure behaviour per format and an example with `GetFileSystemContent@1`; `reportDefinitionUri` and `reportFileNamePrefix` are required (the node fails without them), `relatedRtId` and `relatedCkTypeIdPath` are listed, and the response shape is named (AB#8682).
+- **`octo-app-builder`** — `references/ck-model-syntax.md` gains the section "Record owners: one owner or an owner list" (AB#9436): `ownerAttributePath` on a `String` or, new, a `StringArray` attribute (several owners per record, engine 3.5.90 or later), where owned-only policies apply, the owner-scoped caller cannot change owners (message 10106), the CK method keeps the list current, the owner attribute cannot be `Hidden`/`MethodOnly` (message 105), and the move from one String owner to a list.
+
+### Changed
+
+- **`octo-devtools`** — new section "Agent instruction files (AGENTS.md)": questions about agent instructions, `AGENTS.md` and `Test-OctoAgentDocs` go to the octo-tools readme, section "Agent instruction files"; the skill lists only the cmdlet names and copies no rule list. "Not covered here" points to octo-tools `AGENTS.md` instead of its `CLAUDE.md`, which is a shim now.
+
 ## [0.28.26] — 2026-12-02
 
 ### Added
 
 - Add a portable Codex package and route the OctoMesh workflows through installed sibling skills and the configured client connectors (AB#10298).
-## [0.28.27] — 2026-12-02
-
-### Changed
-
-- **`octo-devtools`** — new section "Agent instruction files (AGENTS.md)": questions about agent instructions, `AGENTS.md` and `Test-OctoAgentDocs` go to the octo-tools readme, section "Agent instruction files"; the skill lists only the cmdlet names and copies no rule list. "Not covered here" points to octo-tools `AGENTS.md` instead of its `CLAUDE.md`, which is a shim now.
-## [Unreleased]
-
-### Added
-
-- **`pipeline-expert`** — `GenerateAndStoreReport@1` in `references/node-reference-mesh.md`: new property `outputFormat` (`Pdf`, `PdfA`, `Xlsx`, `Docx`) with the confirmation and failure behaviour per format and an example with `GetFileSystemContent@1`; `reportDefinitionUri` and `reportFileNamePrefix` are required (the node fails without them), `relatedRtId` and `relatedCkTypeIdPath` are listed, and the response shape is named (AB#8682).
 
 ## [0.28.25] — 2026-11-30
 
@@ -32,11 +33,6 @@ All notable changes to the octo-claude-skills plugin. Format loosely follows [Ke
 - **`pipeline-expert`** — `PostgreSqlWrite@1` (AB#10173, Feature AB#8674): new `### PostgreSqlWrite@1` section in `references/node-reference-mesh.md` (after `SftpUpload@1`) and a Load table row in `SKILL.md` (in the `SftpUpload@1` row), checked against `Sdk.PostgreSqlNodes`. The new `###` heading under "Load Nodes" is a page boundary of the System.Ai.Builder page plan.
 - **Drift check** — `scripts/check_skill_drift.py` no longer reports PowerShell script file names as unknown cmdlets: a `Verb-Noun` after a path separator (`/`, `\`) or directly before `.ps1`/`.psm1`/`.psd1` is a file name (AB#9919). New fixture test: `src/scripts/Install-Foo.ps1` and `.\Remove-Bar.ps1` give no finding, a bare unknown `Remove-Bar` still does.
 - **`octo-operator`** — names the kind test-cluster scripts again (`src/scripts/Create-KindTestCluster.ps1`, `src/scripts/Remove-KindTestCluster.ps1`); the AB#9798 paraphrase existed only for the false finding (AB#9919).
-## [Unreleased]
-
-### Added
-
-- **`octo-app-builder`** — `references/ck-model-syntax.md` gains the section "Record owners: one owner or an owner list" (AB#9436): `ownerAttributePath` on a `String` or, new, a `StringArray` attribute (several owners per record, engine 3.5.90 or later), where owned-only policies apply, the owner-scoped caller cannot change owners (message 10106), the CK method keeps the list current, the owner attribute cannot be `Hidden`/`MethodOnly` (message 105), and the move from one String owner to a list.
 
 ## [0.28.24] — 2026-11-27
 
