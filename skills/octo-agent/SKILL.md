@@ -25,6 +25,8 @@ Developer-facing debugging and investigation agent for OctoMesh. This skill prov
 - **MongoDB MCP server** — must be configured and connected for direct database diagnostic queries
 - **Workspace root** — backup/restore operations require the working directory to be the OctoMesh monorepo workspace root (where `octo-tools/` lives)
 
+In Codex, load `../octo-devtools/SKILL.md` before using its PowerShell wrapper. Resolve both skills' scripts and references from the directories containing their installed `SKILL.md` files. Discover the configured MongoDB connector's actual tool names and use its read-only operations for diagnosis. If the connector is unavailable, continue with source, service health and logs when available.
+
 ## Decision Tree
 
 When a developer needs help, determine the right approach:
