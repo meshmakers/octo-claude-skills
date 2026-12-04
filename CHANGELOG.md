@@ -7,6 +7,7 @@ All notable changes to the octo-claude-skills plugin. Format loosely follows [Ke
 ### Added
 
 - **`pipeline-expert`** — `Sort@1` and `Take@1` (AB#9942, AB#9943, Feature AB#5953): new `### Sort@1` and `### Take@1` sections in `references/node-reference-sdk.md` (after `GroupBy@1`: keys and directions, stability, type order, null/missing last, count/skip bounds, `countPath`/`skipPath` rule, missing or non-array input, deploy-time rejection when the controller's `EnablePipelineSchemaValidation` is on, a Sort@1 + Take@1 "top N" example) and both nodes in the Transform list of `SKILL.md`. The two new `###` headings are page boundaries of the System.Ai.Builder page plan.
+- **`octo-devtools`** — integration tests in WSL (AB#10442): new paragraph in `SKILL.md` on `lane_test`/`base_test` running the container-based test projects (engine-mongodb, asset-repo) inside a WSL 2 distro when the daemon enables `tests.wsl`: one-time setup listed by `setup_check`, committed `HEAD` only, failure cases, the host per project in `job_status`, and `testHost: "windows"` as a per-run fallback.
 
 ## [0.28.28] — 2026-12-02
 
