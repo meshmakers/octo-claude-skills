@@ -167,6 +167,7 @@ This is an operational overview of the **most-used** nodes. The full property ta
 | `Switch@1` | Multi-branch by value (supports array case values) |
 | `SelectByPath@1` | Select and transform multiple paths |
 | `Group@1` | Structural no-op container — runs children inline on the same context; editor-grouping only, NO runtime effect (to group data use `GroupBy@1`) |
+| `Fail@1` | End the whole run as `Failed` on purpose: `message` or `messagePath`, optional `code` (`<code>: <message>`) and `conditionPath` (fails only on `true`); ends the run also inside `ForEach@1` with `continueOnError` |
 
 ### Extract (Data In)
 

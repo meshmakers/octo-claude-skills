@@ -174,6 +174,37 @@ A purely structural, no-op container for grouping nodes in the graphical editor 
       # ...
 ```
 
+### Fail@1
+
+Ends the **whole** pipeline execution as failed on purpose with the author's message: status `Failed`, failure kind `Failed`, the message as error message. An expected outcome, not a crash — use it instead of exception workarounds (invalid script, failing HTTP call) when a business condition is not met. No node after it runs.
+
+| Property | Type | Default | Description |
+|----------|------|---------|-------------|
+| `message` | string | — | The message of the failed execution. Exactly one of `message` / `messagePath` |
+| `messagePath` | string (JSONPath) | — | Message from the data context: a string as it is, any other value as compact JSON; no value → `No message found at path '<messagePath>'` (still fails) |
+| `code` | string | optional | Put in front of the message |
+| `conditionPath` | string (JSONPath) | optional | Fail only when the value is boolean `true`; `false`, `null` or missing → the next node runs with the data unchanged; any other type → ordinary error naming node path and condition path |
+
+- **Message format (fixed):** `<code>: <message>` with `code`, `<message>` without. No CK attribute for the code.
+- **Secrets:** values registered as secret in the run (e.g. `RevealSecret@1`) are masked as `***` in message and code, also inside an object/array from `messagePath`.
+- **Strict schema:** both, neither, a blank value or an unknown property is rejected — at deploy when the controller validates pipeline schemas (finding names the node path, e.g. `/transformations/2`), and always at run time.
+- **Loops:** inside `ForEach@1` it ends the whole run, also with `continueOnError: true` (never collected into `errorsPath`); the same through `If@1`, `Switch@1`, `For@1`, `Group@1`.
+- **OutputData:** a value stored before by `SetPipelineExecutionResult@1` is still reported on the failed execution (not for a leased run on a pool member).
+- **Buffer:** inside `BufferData@1` it ends the scheduled flush (no execution record); the chunk stays unsent and goes out with the next flush.
+- **HTTP trigger:** answers HTTP 500 with the message in `errorMessage`.
+- **Logging:** one warning line with node path and message, no error, no stack trace.
+
+```yaml
+- type: SetPipelineExecutionResult@1
+  path: $.summary
+- type: Fail@1
+  conditionPath: $.summary.hasErrors
+  code: GAP_SEND_FAILED
+  message: no gap requests sent
+- type: ApplyChanges@2          # skipped when the run failed
+  entityUpdatesPath: $.updates
+```
+
 ---
 
 ## Extract Nodes
