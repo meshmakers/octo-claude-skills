@@ -3100,6 +3100,9 @@
   "Simulation": [
    1
   ],
+  "Sort": [
+   1
+  ],
   "SplitConsumptionRecord": [
    1
   ],
@@ -3110,6 +3113,9 @@
    1
   ],
   "Switch": [
+   1
+  ],
+  "Take": [
    1
   ],
   "TeamsBotReply": [
