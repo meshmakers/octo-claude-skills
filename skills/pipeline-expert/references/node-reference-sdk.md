@@ -187,10 +187,11 @@ Ends the **whole** pipeline execution as failed on purpose with the author's mes
 
 - **Message format (fixed):** `<code>: <message>` with `code`, `<message>` without. No CK attribute for the code.
 - **Secrets:** values registered as secret in the run (e.g. `RevealSecret@1`) are masked as `***` in message and code, also inside an object/array from `messagePath`.
-- **Strict schema:** both, neither, a blank value or an unknown property is rejected — at deploy when the controller validates pipeline schemas (finding names the node path, e.g. `/transformations/2`), and always at run time.
+- **Strict schema:** at deploy, only when the controller validates pipeline schemas (`EnablePipelineSchemaValidation`, default off), both, neither, a blank value or an unknown property is rejected and the finding names the node path (e.g. `/transformations/2`). Without it the definition deploys: at run time both or neither fail the node (a blank value counts as not set), an unknown property fails when the adapter loads the pipeline, and a blank `code` is ignored.
 - **Loops:** inside `ForEach@1` it ends the whole run, also with `continueOnError: true` (never collected into `errorsPath`); the same through `If@1`, `Switch@1`, `For@1`, `Group@1`.
 - **OutputData:** a value stored before by `SetPipelineExecutionResult@1` is still reported on the failed execution (not for a leased run on a pool member).
-- **Buffer:** inside `BufferData@1` it ends the scheduled flush (no execution record); the chunk stays unsent and goes out with the next flush.
+- **Buffer:** inside `BufferData@1` it ends the scheduled flush (no execution record); the chunk stays unsent and goes out with the next flush, the other chunks are still sent in the same flush (a `Fail@1` that repeats on one chunk holds back only that chunk).
+- **Availability:** needs an adapter built with an octo-communication-sdk that has `Fail@1` (AB#9941); an older adapter refuses the node type when it loads the pipeline.
 - **HTTP trigger:** answers HTTP 500 with the message in `errorMessage`.
 - **Logging:** one warning line with node path and message, no error, no stack trace.
 
