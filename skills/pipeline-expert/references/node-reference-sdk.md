@@ -290,6 +290,48 @@ Result: `[ { "key": <key>, "items": [ ... ] }, ... ]` — groups in order of the
   iterationPath: $.stateGroups
 ```
 
+### Sort@1
+
+Order the items of an array by one or more keys (SDK node — available on **all** adapters). Stable: items with equal keys keep their input order.
+
+| Property | Type | Default | Description |
+|----------|------|---------|-------------|
+| `path` | string | `$` | Source array path (inherited) |
+| `targetPath` | string | `$` | Where to write the sorted array; same as `path` = sort in place |
+| `keys` | array | required | At least one `{ keyPath, direction }`; a later key orders items whose earlier keys are equal |
+| `keys[].keyPath` | string | required | JSONPath relative to the item, non-empty; `$` = the item itself (array of simple values) |
+| `keys[].direction` | enum | `Ascending` | `Ascending` or `Descending` |
+
+Comparison: numbers numerically (`1` equals `1.0`), strings ordinal (case-sensitive, culture-independent: `"B"` before `"a"`), strings that are ISO 8601 date-times or dates (`2024-01-01T10:00:00+02:00`, `2024-01-01`) chronologically as instants (no offset = UTC), `false` before `true`; objects and arrays are not compared by content (equal, input order kept). Mixed types are grouped: ascending numbers, strings, objects, arrays, booleans, date-times; a descending key reverses that type order. **Null and missing keys come last in both directions** and never fail the node. Empty array → empty array; missing or `null` `path` → nothing written, pipeline continues (as `Distinct@1`/`GroupBy@1`); any other non-array value → node fails, error names the node path. Strict schema: unknown properties, missing/empty `keys`, empty `keyPath` or an unknown `direction` are rejected at deploy with the node path only when the controller's `EnablePipelineSchemaValidation` is on (default off); otherwise the pipeline deploys and missing `keys` or an empty `keyPath` fail the node at runtime, naming the node path.
+
+### Take@1
+
+Keep `count` items after skipping `skip` items, in input order (SDK node — available on **all** adapters). "Top N" after `Sort@1`, or paging; JSONPath has no slices.
+
+| Property | Type | Default | Description |
+|----------|------|---------|-------------|
+| `path` | string | `$` | Source array path (inherited) |
+| `targetPath` | string | `$` | Where to write the kept items |
+| `count` | int | — | Items to keep; `count` or `countPath` is required |
+| `countPath` | string | — | JSONPath to the count in the data context; takes precedence over `count` |
+| `skip` | int | `0` | Items to skip first |
+| `skipPath` | string | — | JSONPath to the skip in the data context; takes precedence over `skip` |
+
+Static `count` ≤ 0 → empty array; `count` beyond the list → whole remaining list; static `skip` ≤ 0 skips nothing; `skip` beyond the length → empty array. The value at `countPath`/`skipPath` must be a non-negative integer (`2.0` = 2): missing, `null`, negative, fractional, above 2^31-1 or non-number fails the node naming node and path (no clamp to 0; `For@1` also fails on a negative `countPath`), checked even when the array is missing. Missing/`null`/non-array input: same rule as `Sort@1`. Strict schema: neither `count` nor `countPath`, or an unknown property, is rejected at deploy with the node path only when `EnablePipelineSchemaValidation` is on (default off); otherwise neither `count` nor `countPath` fails the node at runtime, naming the node path.
+
+```yaml
+- type: Sort@1             # top 3 by value
+  path: $.readings
+  targetPath: $.ranked
+  keys:
+    - keyPath: $.value
+      direction: Descending
+- type: Take@1
+  path: $.ranked
+  targetPath: $.top3
+  count: 3                 # or countPath: $.limit, skipPath: $.offset for paging
+```
+
 ---
 
 ## Trigger Nodes
