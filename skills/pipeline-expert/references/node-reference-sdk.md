@@ -692,7 +692,7 @@ Mathematical operations on numeric values.
 | `value` | double | optional | Static operand |
 | `valuePath` | string | optional | Dynamic operand path |
 | `decimalPlaces` | int | 0 | For Round operation |
-| `roundingMode` | enum | ToEven | For Round only: `ToEven` (banker's rounding on double: 0.005 -> 0.00, 1.005 -> 1.00, 0.125 -> 0.12) or `HalfUp` (commercial, on decimal, away from zero: 0.005 -> 0.01, 1.005 -> 1.01, -1.005 -> -1.01; `decimalPlaces` 0..28) |
+| `roundingMode` | enum | ToEven | For Round only: `ToEven` (banker's rounding on double: 0.005 -> 0.00, 1.005 -> 1.00, 0.125 -> 0.12) or `HalfUp` (commercial, on decimal, away from zero: 0.005 -> 0.01, 1.005 -> 1.01, -1.005 -> -1.01; exact up to 15 significant digits; NaN, Infinity or |x| > 7.9e28 skipped with a warning; `decimalPlaces` outside 0..28 fails the node) |
 | `targetPath` | string | optional | Write configuration |
 
 ```yaml
