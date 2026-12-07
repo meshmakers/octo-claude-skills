@@ -9,7 +9,7 @@ All notable changes to the octo-claude-skills plugin. Format loosely follows [Ke
 - **`pipeline-expert`** — `Fail@1` in the Control Flow tables of `SKILL.md` and `references/node-reference-sdk.md`:
   ends the whole run as failed on purpose with `message` or `messagePath`, optional `code` (fixed format
   `<code>: <message>`) and `conditionPath` (fails only on boolean `true`); ends the run also inside `ForEach@1` with
-  `continueOnError: true`, keeps OutputData set before, masks secrets, strict schema, one warning line (AB#9941).
+  `continueOnError: true`, keeps OutputData set before (also on a leased run), masks secrets, strict schema, one warning line (AB#9941).
 
 ## [0.28.28] — 2026-12-02
 
