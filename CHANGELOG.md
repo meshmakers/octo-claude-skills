@@ -2,6 +2,15 @@
 
 All notable changes to the octo-claude-skills plugin. Format loosely follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased]
+
+### Changed
+
+- **`pipeline-expert`** — the `generateRtId` rule of `CreateUpdateInfo@1` (AB#10686): with the mesh adapter fix an INSERT
+  without `rtIdPath` gets its new RtId in the node (`RtEntity.RtId` of the update item), so a later node such as
+  `CreateAssociationUpdate@1` reads the id the entity is stored with; `SKILL.md` and `references/node-reference-mesh.md`
+  say so and name the old behaviour (no effect without `rtIdPath`, `000000000000000000000000` downstream).
+
 ## [0.28.29] — 2026-12-04
 
 ### Added

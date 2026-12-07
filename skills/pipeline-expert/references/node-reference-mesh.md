@@ -509,7 +509,7 @@ Create `EntityUpdateInfo` objects for database operations (Insert/Update/Delete)
 
 > **WARNING: Attribute Name Casing** — `attributeName` is the attribute name in camelCase as `get_type_schema` lists it (`name`, `machineState`, `operatingHours`; a type's `name: DueDate` is `dueDate`). Do NOT assume PascalCase. An Insert sets every attribute the type does not mark `isOptional: true`; no validation tool reports a missing one. Look up the correct names with the MCP tool `get_type_schema`<!-- developer-machine --> (or `ck_explorer.py preflight <type>`)<!-- /developer-machine -->.
 
-> **Intended workflow:** Use `GetOrCreateRtEntitiesByType@1` or `GetRtEntitiesByWellKnownName@1` upstream to resolve/generate RtIds (via `rtIdTargetPath`), then pass the ID here via `rtIdPath`. This makes the RtId available for `CreateAssociationUpdate` path references downstream. `generateRtId: true` only fills an empty `rtIdPath` value inside the update item, never the path itself: a later node may read `<targetPath>.RtId`, never its `rtIdPath` (the `generateRtId` rule of the pipeline-expert skill).
+> **Intended workflow:** Use `GetOrCreateRtEntitiesByType@1` or `GetRtEntitiesByWellKnownName@1` upstream to resolve/generate RtIds (via `rtIdTargetPath`), then pass the ID here via `rtIdPath`. This makes the RtId available for `CreateAssociationUpdate` path references downstream. `generateRtId: true` gives an INSERT a new RtId inside the update item: without `rtIdPath` always, with `rtIdPath` when its value is empty, never written back to the path. A later node may read `<targetPath>.RtEntity.RtId`, never the `rtIdPath` (the `generateRtId` rule of the pipeline-expert skill).
 
 | Property | Type | Default | Description |
 |----------|------|---------|-------------|
@@ -517,7 +517,7 @@ Create `EntityUpdateInfo` objects for database operations (Insert/Update/Delete)
 | `updateKindPath` | string | optional | JSONPath to operation type |
 | `rtIdPath` | string | optional | JSONPath to RtId |
 | `rtId` | string | optional | Static RtId |
-| `generateRtId` | bool | false | New RtId when the `rtIdPath` value is empty; only in the update item, not written to `rtIdPath` |
+| `generateRtId` | bool | false | New RtId for an INSERT without `rtIdPath`, or when the `rtIdPath` value is empty; only in the update item, not written to `rtIdPath` (mesh adapter before AB#10686: without `rtIdPath` no effect) |
 | `ckTypeId` | string | optional | CK type ID |
 | `ckTypeIdPath` | string | optional | JSONPath to CK type ID |
 | `timestampPath` | string | optional | JSONPath to timestamp |
@@ -625,7 +625,7 @@ Create file system items with binary content. The file is created as `System.Fil
 | Property | Type | Default | Description |
 |----------|------|---------|-------------|
 | `rtIdPath` | string | optional | JSONPath to RtId |
-| `generateRtId` | bool | false | Auto-generate RtId |
+| `generateRtId` | bool | false | No effect: the new item always gets a new RtId (unless `rtId`/`rtIdPath` give one), used for item, folder association and `targetPath` result |
 | `fileName` | string | optional | Static file name |
 | `fileNamePath` | string | optional | JSONPath to file name |
 | `generateFileName` | bool | false | Auto-generate from content type |
