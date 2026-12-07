@@ -10,7 +10,7 @@ All flags use short form with `-` prefix. Required flags are marked with **(R)**
 > | `AddClientCredentialsClient`, `AddDeviceCodeClient` | `--secret-stdin` (`-ss`) | `OCTO_CLI_NEW_CLIENT_SECRET` |
 > | `AddOAuthIdentityProvider`, `AddAzureEntryIdIdentityProvider`, `UpdateIdentityProvider` | `--client-secret-stdin` (`-css`) | `OCTO_CLI_IDP_CLIENT_SECRET` |
 > | `LogInClientCredentials` | `--secret-stdin` (`-ss`) | `OCTO_CLI_CLIENT_SECRET` |
-> | `RedeemAiTicket` | – (two tokens) | `OCTO_CLI_AI_ACCESS_TOKEN`, `OCTO_CLI_AI_REFRESH_TOKEN` (`-at`/`-rt` deprecated); real tokens also need the expiries `-aex` and `-rex` (UTC, ISO-8601). Both tokens and both expiries together, or none of the four (dev fake pair); a partial set fails |
+> | `RegisterAiCredentials` | – | – (no token is ever an argument or an environment variable: the command reads a separate Claude Code login itself, see AI Services) |
 >
 > `ResetPassword` asks for confirmation before it reads the password; with `--password-stdin` stdin is a pipe, so add `-y`.
 >
@@ -1805,6 +1805,12 @@ octo-cli -c EnableAi
 Disables the AI Adapter for the current tenant. The seeded AgentConfig and CK model are not removed; re-enabling is idempotent. No arguments.
 ```
 octo-cli -c DisableAi
+```
+
+#### RegisterAiCredentials
+Registers your Claude subscription as the tenant's AI lease. Run after `LogIn -i`; opens a separate Claude Code login in the browser, never prints a token. `-cp <path>`: `claude` not on the PATH.
+```
+octo-cli -c RegisterAiCredentials
 ```
 
 ---

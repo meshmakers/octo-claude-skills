@@ -2,6 +2,12 @@
 
 All notable changes to the octo-claude-skills plugin. Format loosely follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased]
+
+### Changed
+
+- **`octo`** — `RegisterAiCredentials` replaces `RedeemAiTicket` (AB#10676): `references/command-reference.md` drops the `RedeemAiTicket` row of the secrets table and documents `RegisterAiCredentials` (separate Claude Code login in its own `CLAUDE_CONFIG_DIR` below `~/.octo-cli`, read from the macOS Keychain or `.credentials.json`, registered through `POST /{tenant}/v1/credentials/register`; no token in output, log, argv or child environment; errors; Windows Credential Manager limit) and `GetAiCredentialsStatus` in the AI Services section. The credential ticket of Refinery Studio is removed.
+
 ## [0.28.29] — 2026-12-04
 
 ### Added
