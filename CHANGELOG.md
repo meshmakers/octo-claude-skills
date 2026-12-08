@@ -6,7 +6,7 @@ All notable changes to the octo-claude-skills plugin. Format loosely follows [Ke
 
 ### Changed
 
-- **`pipeline-expert`** — read cap of runtime reads (AB#8911, Feature AB#8793): new paragraph at the top of "Extract Nodes" in `references/node-reference-mesh.md` on the mesh adapter's `RuntimeReadGuard` options `DefaultTake`, `MaxResultTake` and mode `Enforce` for `GetRtEntitiesByType@1`, `GetRtEntitiesByWellKnownName@1` and `GetQueryById@1`, the error code `RUNTIME_READ_UNBOUNDED`, the validation warning `RUNTIME_READ_WITHOUT_TAKE` and the recommended page size (`take` of at most 1000 with `skip`). No new `###` heading.
+- **`pipeline-expert`** — read cap of runtime reads (AB#8911, Feature AB#8793): new paragraph at the top of "Extract Nodes" in `references/node-reference-mesh.md` on the mesh adapter's `RuntimeReadGuard` options `DefaultTake`, `MaxResultTake` and mode `Enforce` for `GetRtEntitiesByType@1` and `GetQueryById@1` (`GetRtEntitiesByWellKnownName@1` is never capped), the error code `RUNTIME_READ_UNBOUNDED`, the validation warning `RUNTIME_READ_WITHOUT_TAKE` and the recommended page size (`take` of at most 1000 with `skip`). No new `###` heading.
 
 ## [0.28.29] — 2026-12-04
 
