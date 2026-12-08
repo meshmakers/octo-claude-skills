@@ -542,7 +542,7 @@ SDK — all adapters. Compress a value with gzip (RFC 1952) and restore it byte-
 | Property | Type | Default | Description |
 |----------|------|---------|-------------|
 | `valuePath` / `value` | string | exactly one required | Value to compress (path) or a static string |
-| `targetPath` | string | required | Where to store the compressed bytes (base64 string) |
+| `targetPath` | string | required | Where to store the compressed bytes (base64 string); not the root `$` |
 | `inputType` | enum | String | `String` (text, encoded with `encoding`; a non-string JSON value is compressed as compact JSON) or `Bytes` (value is a base64 string) |
 | `encoding` | enum | Utf8 | Utf8, Utf16, Utf16BigEndian, Utf32, Ascii, Latin1 (no BOM; a character the encoding cannot represent fails the node) |
 | `compressionLevel` | enum | Optimal | Optimal, Fastest, SmallestSize |
@@ -552,12 +552,12 @@ SDK — all adapters. Compress a value with gzip (RFC 1952) and restore it byte-
 | Property | Type | Default | Description |
 |----------|------|---------|-------------|
 | `valuePath` / `value` | string | exactly one required | Compressed value (base64 string) |
-| `targetPath` | string | required | Where to store the restored text or bytes |
+| `targetPath` | string | required | Where to store the restored text or bytes; not the root `$` |
 | `outputType` | enum | String | `String` (decoded with `encoding`; invalid bytes fail the node) or `Bytes` (base64 string) |
 | `encoding` | enum | Utf8 | as above |
-| `maxOutputBytes` | integer | 67108864 (64 MiB) | Fails above this decompressed size (decompression-bomb guard), at least 1 |
+| `maxOutputBytes` | integer | 67108864 (64 MiB) | Fails above this decompressed size (decompression-bomb guard), 1 to 2147483591 |
 
-Reads output of any gzip tool, also concatenated members; truncated or corrupt data and a wrong checksum fail the node. Errors are `[<node path>]: <code>: <node> <message>` with codes `COMPRESSION_INVALID_CONFIGURATION`, `COMPRESSION_VALUE_NOT_SET` (missing or null value, never a silent null), `COMPRESSION_INVALID_INPUT`, `COMPRESSION_INVALID_GZIP_DATA`, `COMPRESSION_OUTPUT_TOO_LARGE`, `COMPRESSION_INVALID_TEXT`. The schema is strict (unknown properties rejected) and requires exactly one of `value`/`valuePath` and `targetPath`; the controller enforces it at deploy time when `EnablePipelineSchemaValidation` is on.
+Reads output of any gzip tool, also concatenated members; truncated or corrupt data and a wrong checksum fail the node. Errors are `[<node path>]: <code>: <node> <message>` with codes `COMPRESSION_INVALID_CONFIGURATION`, `COMPRESSION_VALUE_NOT_SET` (missing or null value, never a silent null), `COMPRESSION_INVALID_INPUT`, `COMPRESSION_INVALID_GZIP_DATA`, `COMPRESSION_OUTPUT_TOO_LARGE`, `COMPRESSION_INVALID_TEXT`. The schema is strict and requires exactly one of `value`/`valuePath` and a `targetPath` other than `$`; unknown properties are always rejected at deployment, the rest only when the controller has `EnablePipelineSchemaValidation` on (otherwise the node fails with `COMPRESSION_INVALID_CONFIGURATION` at run time). Do not compress revealed secrets: the output is reversible and not masked.
 
 Verify before store (standard nodes only):
 
