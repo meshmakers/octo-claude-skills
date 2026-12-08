@@ -210,6 +210,8 @@ Management, "Pipelines across a Tenant Subtree".
 
 ## Extract Nodes
 
+**Read cap of runtime reads (AB#8911).** `GetRtEntitiesByType@1` (by CK type), `GetRtEntitiesByWellKnownName@1` and `GetQueryById@1` (simple runtime queries) without `take` read the whole result today, in bounded pages of at most `RuntimeReadGuard:MaxTake` (default 1000). The operator can cap them in the mesh adapter's configuration (section `RuntimeReadGuard`, helm `runtimeReadGuard.*`; all unset by default): `DefaultTake` is used for a read without `take`, a `take` above `MaxResultTake` is cut to it (mode `Warn`, warning event 41003 "Runtime-entity read capped", result may be incomplete while `TotalCount` stays the full number), and in mode `Enforce` a read without `take` (and without `DefaultTake`) or above `MaxResultTake` (else `MaxTake`) fails the node with the error code **`RUNTIME_READ_UNBOUNDED`** (node, CK type, take, limit). Write every such node with a **`take` of at most 1000 and page with `skip`**; `validate_pipeline_definition` warns (`RUNTIME_READ_WITHOUT_TAKE`) for these nodes without `take` or above 1000, the definition stays valid. Not capped: interface reads (take required anyway), aggregation queries, `GetAssociationTargets@1`.
+
 ### GetRtEntitiesByType@1
 
 Retrieve runtime entities by CK type ID, or by CK **interface** ID (all implementing types, see below).
