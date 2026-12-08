@@ -2,6 +2,12 @@
 
 All notable changes to the octo-claude-skills plugin. Format loosely follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased]
+
+### Added
+
+- **`pipeline-expert`** — `Gzip@1` and `Gunzip@1` (Feature AB#9505): new `### Gzip@1 / Gunzip@1` section in `references/node-reference-sdk.md` (before `ConvertDataType@1`: properties and defaults, base64 byte representation, strict encodings, `maxOutputBytes`, error codes, strict schema, a verify-before-store example with `If@1` and `Fail@1`) and both nodes in the Transform list of `SKILL.md`. The new `###` heading is a page boundary of the System.Ai.Builder page plan.
+
 ## [0.28.30] — 2026-12-09
 
 ### Changed
