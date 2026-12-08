@@ -87,7 +87,7 @@ Command-name + one-line purpose + safety type only. **For full flag detail, read
 | `RemoveContext` | Remove a named context | Mutating |
 | `LogIn` | Interactive browser/device login (`-i`) | Mutating |
 | `LogInClientCredentials` | Headless OAuth2 client_credentials login (env vars or `--secret-stdin`) | Mutating |
-| `AuthStatus` | Show authentication status, claims, environment | Read-only |
+| `AuthStatus` | Show authentication status, claims, environment (tokens masked) | Read-only |
 
 ### Identity Services
 
@@ -225,7 +225,7 @@ All communication commands accept plain runtime object IDs — the SDK builds th
 | Command | Purpose | Type |
 |---|---|---|
 | `EnableCommunication` / `DisableCommunication` | Enable/disable the communication controller | Mutating |
-| `GetAdapters` / `GetAdapter` | List/get adapters (`-j`); `GetAdapter` also shows the typed CPU/memory `resources` | Read-only |
+| `GetAdapters` / `GetAdapter` | List/get adapters (`-j`); `GetAdapter` also shows the typed CPU/memory `resources`; credentials masked | Read-only |
 | `GetAdapterNodes` | Aggregated node descriptors from connected adapters (`-j`) | Read-only |
 | `GetPipelineSchema` | JSON Schema of valid pipeline YAML for an adapter (`-aid`, `-o`) | Read-only |
 | `GetDeploymentSites` | List the tenant's deployment sites, formerly "pools" (`-j`) | Read-only |
@@ -309,6 +309,8 @@ A command addresses **one tenant: the tenant of its context**. octo-cli 3.5.27+ 
 ## Secrets Rule
 
 **Never put a secret in a command-line argument and never echo it.** No `-p`/`--password`, `-s`, `-cs` (deprecated; removal date to be announced, AB#8861), no secret in a `printf`/`echo` literal, no `cat`/print of secret files, no secrets in comments, work items or reports. Use the prompt (human), `--password-stdin` / `--secret-stdin` / `--client-secret-stdin` piped from a mode-600 file (`octo-cli -c ResetPassword -un <u> --password-stdin -y < <file>` — redirect the file, no command substitution) or the `OCTO_CLI_*` environment variables listed in `references/command-reference.md`. When you generate a password or secret, write it to a new file under `umask 077` (a temp file in the same directory, then `mv` over the target, so an existing file never keeps a looser mode) and tell the user the path, not the value.
+
+**Output is masked by default.** `AuthStatus` masks the access token, its signature and the refresh token; `GetAdapter` masks the credentials (members named like password, secret, apiKey, accessToken, privateKey, connectionString) in the adapter and pipeline configurations. The opt-in flags `--show-token` (`-st`, `AuthStatus`) and `--show-secrets` (`-ss`, `GetAdapter`) print them in clear text: **never use them in an agent session**, the output lands in the transcript. To renew an expired token run plain `AuthStatus`; it refreshes the token without printing it. If `octo-claude-pm` is installed, its `agent-operating-rules` apply.
 
 ## Smart Behaviors
 

@@ -2,6 +2,12 @@
 
 All notable changes to the octo-claude-skills plugin. Format loosely follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased]
+
+### Changed
+
+- **`octo`** — octo-cli output is masked by default (AB#6695, Feature AB#5953): the Secrets Rule in `SKILL.md` says that `AuthStatus` masks the access token, its signature and the refresh token and `GetAdapter` masks the credentials of the adapter and pipeline configurations, that the opt-in flags `--show-token` (`-st`) and `--show-secrets` (`-ss`) are never used in an agent session, that plain `AuthStatus` renews an expired token without printing it, and points to octo-claude-pm's `agent-operating-rules` when that plugin is installed. `references/command-reference.md` lists both flags in the `AuthStatus` and `GetAdapter` sections and notes that `-ss` of `GetAdapter` is not `--secret-stdin`.
+
 ## [0.28.29] — 2026-12-04
 
 ### Added
