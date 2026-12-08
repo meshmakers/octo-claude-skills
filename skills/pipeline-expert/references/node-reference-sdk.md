@@ -332,6 +332,35 @@ Static `count` ≤ 0 → empty array; `count` beyond the list → whole remainin
   count: 3                 # or countPath: $.limit, skipPath: $.offset for paging
 ```
 
+### Count@1
+
+Write the number of items of an array to `targetPath` as an integer (SDK node — available on **all** adapters). No filter: filter the list first, then count it.
+
+| Property | Type | Default | Description |
+|----------|------|---------|-------------|
+| `path` | string | `$` | Source array path (inherited) |
+| `targetPath` | string | required | Where to write the count; a JSON number without fraction (`7`, not `7.0`) |
+
+Empty array, missing `path` or `null` → `0` is written (unlike `Sort@1`/`Take@1`, the target is always set). An object or a primitive at `path` fails the node, error names the node path — it is never counted as 1. Strict schema: a missing or empty `targetPath`, or an unknown property, is rejected at deploy with the node path only when `EnablePipelineSchemaValidation` is on (default off); otherwise the pipeline deploys, an empty `targetPath` fails the node at runtime naming the node path, and a missing one falls back to the inherited default `$`.
+
+Top N with count, no `ExecuteCSharp@1`:
+
+```yaml
+- type: Sort@1             # highest value first
+  path: $.items
+  targetPath: $.ranked
+  keys:
+    - keyPath: $.value
+      direction: Descending
+- type: Take@1             # keep the top 50
+  path: $.ranked
+  targetPath: $.top
+  count: 50
+- type: Count@1            # 50, or fewer when the list is shorter
+  path: $.top
+  targetPath: $.topCount
+```
+
 ---
 
 ## Trigger Nodes

@@ -2,6 +2,12 @@
 
 All notable changes to the octo-claude-skills plugin. Format loosely follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased]
+
+### Added
+
+- **`pipeline-expert`** — `Count@1` (AB#9944, Feature AB#5953): new `### Count@1` section in `references/node-reference-sdk.md` (after `Take@1`: integer result, empty/missing/null give 0, non-array input fails naming the node path, missing or empty `targetPath` and unknown properties rejected at deploy when `EnablePipelineSchemaValidation` is on, a Sort@1 + Take@1 + Count@1 "top N with count" example). The new `###` heading is a page boundary of the System.Ai.Builder page plan.
+
 ## [0.28.29] — 2026-12-04
 
 ### Added
