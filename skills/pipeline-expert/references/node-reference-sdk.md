@@ -555,7 +555,7 @@ SDK — all adapters. Compress a value with gzip (RFC 1952) and restore it byte-
 | `targetPath` | string | required | Where to store the restored text or bytes; not the root `$` |
 | `outputType` | enum | String | `String` (decoded with `encoding`; invalid bytes fail the node) or `Bytes` (base64 string) |
 | `encoding` | enum | Utf8 | as above |
-| `maxOutputBytes` | integer | 67108864 (64 MiB) | Fails above this decompressed size (decompression-bomb guard), 1 to 2147483591 |
+| `maxOutputBytes` | integer | 67108864 (64 MiB) | Fails above this decompressed size (decompression-bomb guard), 1 to 536870912 |
 
 Reads output of any gzip tool, also concatenated members; truncated or corrupt data and a wrong checksum fail the node. Errors are `[<node path>]: <code>: <node> <message>` with codes `COMPRESSION_INVALID_CONFIGURATION`, `COMPRESSION_VALUE_NOT_SET` (missing or null value, never a silent null), `COMPRESSION_INVALID_INPUT`, `COMPRESSION_INVALID_GZIP_DATA`, `COMPRESSION_OUTPUT_TOO_LARGE`, `COMPRESSION_INVALID_TEXT`. The schema is strict and requires exactly one of `value`/`valuePath` and a `targetPath` other than `$`; unknown properties are always rejected at deployment, the rest only when the controller has `EnablePipelineSchemaValidation` on (otherwise the node fails with `COMPRESSION_INVALID_CONFIGURATION` at run time). Do not compress revealed secrets: the output is reversible and not masked.
 
