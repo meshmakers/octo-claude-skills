@@ -341,7 +341,11 @@ Write the number of items of an array to `targetPath` as an integer (SDK node �
 | `path` | string | `$` | Source array path (inherited) |
 | `targetPath` | string | required | Where to write the count; a JSON number without fraction (`7`, not `7.0`) |
 
-Empty array, missing `path` or `null` → `0` is written (unlike `Sort@1`/`Take@1`, the target is always set). An object or a primitive at `path` fails the node, error names the node path — it is never counted as 1. Strict schema: a missing or empty `targetPath`, or an unknown property, is rejected at deploy with the node path only when `EnablePipelineSchemaValidation` is on (default off); otherwise the pipeline deploys, an empty `targetPath` fails the node at runtime naming the node path, and a missing one falls back to the inherited default `$`.
+The configured `path` holds an empty array, no value or `null` → `0` is written (unlike `Sort@1`/`Take@1`, the target is always set). An omitted `path` is not a missing value: it defaults to `$`, so an object root fails and an array root is counted. An object or a primitive at `path` fails the node, error names the node path — it is never counted as 1.
+
+Strict schema: a missing, empty or blank `targetPath`, or an unknown property, is rejected at deploy with the node path, but only when `EnablePipelineSchemaValidation` is on (default off). Without it the pipeline deploys, and a missing, empty or blank `targetPath` fails the node at runtime with a `PipelineConfigurationException` naming the node path — it never falls back to `$`. An explicit `targetPath: $` replaces the whole data context with the number.
+
+Write settings: the defaults (`Overwrite`, `Simple`, `Extend`) write the plain number; `targetValueKind: Array` writes `[7]`; `Append`/`Prepend` add the count to the array at `targetPath` (a new one-item array where there is no value, a failure on a non-array).
 
 Top N with count, no `ExecuteCSharp@1`:
 
