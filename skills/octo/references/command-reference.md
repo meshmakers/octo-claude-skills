@@ -115,10 +115,13 @@ octo-cli -c LogInClientCredentials [-id <clientId>] [--secret-stdin]
 Refuses (exit `-5`, names the matched context) when the target context holds an interactive login (`LogIn`) or when the name given with `--context` / `OCTO_CLI_CONTEXT` matched the stored context only by case (names are matched case-insensitively). Agents use a context of their own for the client (e.g. `agent_<lane>_octosystem`), never a human's context such as `local_octosystem`.
 
 ### AuthStatus
-Gets authentication status. No arguments. For client_credentials tokens, the output shows an "Auth Method" line and omits the User Info section (there is no userinfo for these tokens).
+Gets authentication status and refreshes an expired token (with a refresh token) without printing it. For client_credentials tokens, the output shows an "Auth Method" line and omits the User Info section (there is no userinfo for these tokens). The access token, its signature and the refresh token are **masked by default**.
 ```
 octo-cli -c AuthStatus
 ```
+| Flag | Long | Description | Required |
+|---|---|---|---|
+| `-st` | `show-token` | Print the raw access token, its signature and the refresh token. **Never in an agent session** (the output lands in the transcript); only interactively by a human who needs the token. | No |
 
 ---
 
@@ -1528,7 +1531,7 @@ octo-cli -c GetAdapters [-j]
 | `-j` | `json` | Output as raw JSON | No |
 
 #### GetAdapter
-Get adapter configuration, including linked pipelines.
+Get adapter configuration, including linked pipelines. Credentials in the adapter and pipeline configurations (members named like password, secret, apiKey, accessToken, privateKey, connectionString) are **masked by default**.
 ```
 octo-cli -c GetAdapter -id <rtId> [-j]
 ```
@@ -1536,6 +1539,7 @@ octo-cli -c GetAdapter -id <rtId> [-j]
 |---|---|---|---|
 | `-id` | `identifier` | Runtime object ID of the adapter | Yes |
 | `-j` | `json` | Output as raw JSON | No |
+| `-ss` | `show-secrets` | Print the credentials in clear text. **Never in an agent session** (the output lands in the transcript). Here `-ss` is `--show-secrets`, not the `--secret-stdin` of the login and client commands. | No |
 
 #### GetAdapterNodes
 Aggregated node descriptors from all connected adapters.

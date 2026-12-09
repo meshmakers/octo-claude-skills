@@ -2,6 +2,15 @@
 
 All notable changes to the octo-claude-skills plugin. Format loosely follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [0.28.30] — 2026-12-09
+
+### Changed
+
+- **`octo-mcp`** — section "Entity Query Paging" (AB#9101, AB#10356, Feature AB#8793): the children per node of `get_association_tree` are paged (`childTake`, default 100, maximum 1000; `childPaging` per target type; continuation with `navigate_associations`; `maxDepth` at most 5, configurable); the aggregation tools count the matching entities first and refuse above `DynamicTools:MaxAggregationEntityCount` (default 1000); the groups of `query_entities_grouping` and of a persisted grouping query are paged with `take`/`skip`.
+- **`octo`** — octo-cli output is masked by default (AB#6695, Feature AB#5953): the Secrets Rule in `SKILL.md` says that `AuthStatus` masks the access token, its signature and the refresh token and `GetAdapter` masks the credentials of the adapter and pipeline configurations, that the opt-in flags `--show-token` (`-st`) and `--show-secrets` (`-ss`) are never used in an agent session, that plain `AuthStatus` renews an expired token without printing it when there is a refresh token (a client_credentials context runs `LogInClientCredentials` again), and points to octo-claude-pm's `agent-operating-rules` when that plugin is installed. `references/command-reference.md` lists both flags in the `AuthStatus` and `GetAdapter` sections and notes that `-ss` of `GetAdapter` is not `--secret-stdin`.
+- **`pipeline-expert`** — read cap of runtime reads (AB#8911, Feature AB#8793): new paragraph at the top of "Extract Nodes" in `references/node-reference-mesh.md` on the mesh adapter's `RuntimeReadGuard` options `DefaultTake`, `MaxResultTake` and mode `Enforce` for `GetRtEntitiesByType@1` and `GetQueryById@1` (`GetRtEntitiesByWellKnownName@1` is never capped), the error code `RUNTIME_READ_UNBOUNDED`, the validation warning `RUNTIME_READ_WITHOUT_TAKE` and the recommended page size (`take` of at most 1000, or at most `MaxResultTake` when the operator set a lower one, with `skip` advanced by the entities returned). No new `###` heading.
+- **`pipeline-expert`** — `Math@1` `roundingMode` (AB#10644): the `Math@1` table in `references/node-reference-sdk.md` documents `roundingMode` for `Round`: `ToEven` (default, banker's rounding on double) or `HalfUp` (commercial, on decimal, away from zero; exact up to 15 significant digits; NaN, Infinity or \|x\| > 7.9e28 skipped with a warning; `decimalPlaces` outside 0..28 fails the node).
+
 ## [0.28.29] — 2026-12-04
 
 ### Added
