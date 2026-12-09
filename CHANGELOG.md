@@ -7,6 +7,7 @@ All notable changes to the octo-claude-skills plugin. Format loosely follows [Ke
 ### Changed
 
 - **`octo-mcp`** — section "Entity Query Paging" (AB#9101, AB#10356, Feature AB#8793): the children per node of `get_association_tree` are paged (`childTake`, default 100, maximum 1000; `childPaging` per target type; continuation with `navigate_associations`; `maxDepth` at most 5, configurable); the aggregation tools count the matching entities first and refuse above `DynamicTools:MaxAggregationEntityCount` (default 1000); the groups of `query_entities_grouping` and of a persisted grouping query are paged with `take`/`skip`.
+- **`octo`** — octo-cli output is masked by default (AB#6695, Feature AB#5953): the Secrets Rule in `SKILL.md` says that `AuthStatus` masks the access token, its signature and the refresh token and `GetAdapter` masks the credentials of the adapter and pipeline configurations, that the opt-in flags `--show-token` (`-st`) and `--show-secrets` (`-ss`) are never used in an agent session, that plain `AuthStatus` renews an expired token without printing it, and points to octo-claude-pm's `agent-operating-rules` when that plugin is installed. `references/command-reference.md` lists both flags in the `AuthStatus` and `GetAdapter` sections and notes that `-ss` of `GetAdapter` is not `--secret-stdin`.
 
 ## [0.28.29] — 2026-12-04
 
