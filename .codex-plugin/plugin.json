@@ -1,6 +1,6 @@
 {
   "name": "octo-skills",
-  "version": "0.28.29",
+  "version": "0.28.30",
   "description": "OctoMesh platform workflows for CLI operations, development, data models, pipelines, deployment, and operations.",
   "author": {
     "name": "Meshmakers",
