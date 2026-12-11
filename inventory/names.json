@@ -126,8 +126,20 @@
    "ElapsedSeconds",
    "State"
   ],
+  "Convert-OctoEnvironmentConsumerToFeature": [
+   "branchName",
+   "environmentPath",
+   "manifest",
+   "name"
+  ],
+  "ConvertFrom-FrontmatterValue": [
+   "Raw"
+  ],
   "ConvertFrom-OctoOverlayOutput": [
    "output"
+  ],
+  "ConvertFrom-YamlScalar": [
+   "Text"
   ],
   "ConvertTo-AdoLogValue": [
    "Property",
@@ -157,6 +169,9 @@
   "ConvertTo-OctoBaseDriftRow": [
    "added"
   ],
+  "ConvertTo-OctoBashLiteral": [
+   "value"
+  ],
   "ConvertTo-OctoByteCount": [
    "text"
   ],
@@ -184,6 +199,20 @@
   ],
   "ConvertTo-OctoWorkItem": [
    "workItem"
+  ],
+  "ConvertTo-OctoWslArguments": [
+   "arguments"
+  ],
+  "ConvertTo-OctoWslPath": [
+   "path"
+  ],
+  "ConvertTo-OctoWslRepoPath": [
+   "path",
+   "repositoryPath",
+   "workPath"
+  ],
+  "ConvertTo-YamlDoubleQuoted": [
+   "Text"
   ],
   "Copy-AllNuGetPackages": [
    "branch",
@@ -269,6 +298,10 @@
    "Config",
    "Headings"
   ],
+  "Format-FrontmatterValue": [
+   "Key",
+   "Raw"
+  ],
   "Format-MigrationBrief": [
    "Config",
    "PathArgument",
@@ -288,6 +321,9 @@
   ],
   "Format-OctoDuration": [
    "duration"
+  ],
+  "Format-OctoForeignCheckout": [
+   "checkout"
   ],
   "Format-OctoTestDuration": [
    "seconds"
@@ -319,6 +355,12 @@
    "branchRootPath",
    "excludeAdditional",
    "excludeFrontend"
+  ],
+  "Get-BuildAllSummary": [
+   "allStatus",
+   "folderNames",
+   "plannedNames",
+   "stopped"
   ],
   "Get-CiWasteAdoToken": [],
   "Get-CiWastePercentile": [
@@ -376,6 +418,10 @@
   ],
   "Get-Frontmatter": [
    "Content"
+  ],
+  "Get-FrontmatterYamlProblem": [
+   "Key",
+   "Raw"
   ],
   "Get-HeadingAnchor": [
    "Prose"
@@ -619,6 +665,10 @@
    "manifest",
    "noFetch"
   ],
+  "Get-OctoEnvironmentForeignCheckouts": [
+   "environmentPath",
+   "manifest"
+  ],
   "Get-OctoEnvironmentManifestPath": [
    "environmentPath"
   ],
@@ -701,6 +751,9 @@
   "Get-OctoInfrastructureStatus": [
    "Json"
   ],
+  "Get-OctoInheritedGlobalJson": [
+   "repositoryPath"
+  ],
   "Get-OctoInstallation": [
    "Name"
   ],
@@ -731,7 +784,15 @@
   "Get-OctoKubernetesStatus": [
    "ClusterName",
    "Json",
+   "RequestTimeoutSeconds",
    "SkipS3Probe"
+  ],
+  "Get-OctoKubernetesStatusProblem": [
+   "ApiProbe",
+   "ClusterName",
+   "DockerProbe",
+   "KindProbe",
+   "TimeoutSeconds"
   ],
   "Get-OctoLaneBuildSettings": [
    "laneIsolation",
@@ -750,6 +811,12 @@
   ],
   "Get-OctoNonInteractiveSshCommand": [
    "connectTimeoutSeconds",
+   "path"
+  ],
+  "Get-OctoNpmScripts": [
+   "workspace"
+  ],
+  "Get-OctoNpmWorkspace": [
    "path"
   ],
   "Get-OctoPackageCacheSeedSource": [
@@ -807,7 +874,8 @@
    "msbuildProperties",
    "ownPackageIds",
    "packageIds",
-   "path"
+   "path",
+   "sourceCache"
   ],
   "Get-OctoRepoBuildJobState": [
    "job"
@@ -852,6 +920,10 @@
    "AllJobs",
    "Job"
   ],
+  "Get-OctoSiblingBuildDependencies": [
+   "candidates",
+   "repositoryPath"
+  ],
   "Get-OctoSolutionProjects": [
    "solutionPath"
   ],
@@ -861,6 +933,10 @@
   "Get-OctoStaleGlobalPackages": [
    "globalPackagesPath",
    "nugetPath"
+  ],
+  "Get-OctoStampChangedPackages": [
+   "inputs",
+   "stamp"
   ],
   "Get-OctoStampFileHash": [
    "path"
@@ -976,6 +1052,39 @@
   "Get-OctoWorktreeInfo": [
    "path"
   ],
+  "Get-OctoWslDistros": [],
+  "Get-OctoWslDotnetArguments": [
+   "arguments",
+   "distro",
+   "environment",
+   "workingDirectory"
+  ],
+  "Get-OctoWslLaneKey": [
+   "environment",
+   "lanePath"
+  ],
+  "Get-OctoWslMarkerPath": [
+   "lanePath"
+  ],
+  "Get-OctoWslRepositoryState": [
+   "repositoryPath"
+  ],
+  "Get-OctoWslRunEnvironment": [
+   "runEnvironment",
+   "workPath"
+  ],
+  "Get-OctoWslSdkRequirement": [
+   "defaultMajor",
+   "repositoryPath"
+  ],
+  "Get-OctoWslSetupHint": [
+   "distro",
+   "item",
+   "sdk"
+  ],
+  "Get-OctoWslWorkRoot": [
+   "laneKey"
+  ],
   "Get-PipelineFiles": [
    "LocalPipelineDir",
    "PipelineFile"
@@ -1023,6 +1132,12 @@
   ],
   "Get-TextLine": [
    "Content"
+  ],
+  "Get-YamlPlainProblem": [
+   "Text"
+  ],
+  "Get-YamlQuotedProblem": [
+   "Text"
   ],
   "Hide-OctoUrlCredentials": [
    "text"
@@ -1383,6 +1498,13 @@
    "module",
    "name"
   ],
+  "Invoke-OctoNpm": [
+   "npmArgs"
+  ],
+  "Invoke-OctoNpmWorkspaceBuild": [
+   "configuration",
+   "workspace"
+  ],
   "Invoke-OctoPackageCacheSeed": [
    "dryRun",
    "source",
@@ -1390,7 +1512,9 @@
   ],
   "Invoke-OctoPesterTest": [
    "directory",
+   "includePassed",
    "logFile",
+   "path",
    "resultFile"
   ],
   "Invoke-OctoS3Request": [
@@ -1399,6 +1523,11 @@
    "Region",
    "Unsigned",
    "Url"
+  ],
+  "Invoke-OctoStatusProbe": [
+   "Arguments",
+   "FilePath",
+   "TimeoutSeconds"
   ],
   "Invoke-OctoTenantSweep": [
    "AllTenants",
@@ -1437,7 +1566,20 @@
    "project",
    "repo",
    "rerunFailed",
-   "slowCategories"
+   "slowCategories",
+   "wslDistro",
+   "wslProject"
+  ],
+  "Invoke-OctoWslDotnetTest": [
+   "arguments",
+   "distro",
+   "environment",
+   "logFile",
+   "workingDirectory"
+  ],
+  "Invoke-OctoWslExe": [
+   "arguments",
+   "logFile"
   ],
   "Invoke-Publish": [
    "configuration",
@@ -1583,6 +1725,9 @@
   "Read-CkModelId": [
    "FilePath"
   ],
+  "Read-FrontmatterBlock": [
+   "Content"
+  ],
   "Read-OctoAgentDocsBuiltInRuleset": [],
   "Read-OctoAgentDocsText": [
    "Path"
@@ -1618,6 +1763,9 @@
    "maxPassed",
    "path"
   ],
+  "Read-OctoWslLaneFolders": [
+   "lanePath"
+  ],
   "Register-AiBastion": [
    "AdapterUrl",
    "BearerToken",
@@ -1626,6 +1774,7 @@
   ],
   "Register-OctoCliContext": [
    "IncludeAi",
+   "IncludeMcp",
    "IncludeReporting",
    "Installation",
    "Json",
@@ -1636,6 +1785,7 @@
   ],
   "Register-OctoCliContextForTenant": [
    "IncludeAi",
+   "IncludeMcp",
    "IncludeReporting",
    "Inst",
    "Installation",
@@ -1651,6 +1801,11 @@
    "Execute",
    "TaskName",
    "WorkingDirectory"
+  ],
+  "Register-OctoWslLaneFolder": [
+   "distro",
+   "laneKey",
+   "lanePath"
   ],
   "Remove-AspNetDeveloperCertificate": [
    "CertificateName",
@@ -1677,7 +1832,13 @@
   ],
   "Remove-OctoEnvironment": [
    "env",
-   "Json"
+   "Json",
+   "keepForeign"
+  ],
+  "Remove-OctoEnvironmentRepo": [
+   "env",
+   "Json",
+   "repo"
   ],
   "Remove-OctoGlobalPackageVersions": [
    "directories"
@@ -1714,6 +1875,9 @@
   "Remove-OctoTestOldRuns": [
    "keep",
    "projectResultsPath"
+  ],
+  "Remove-OctoWslLaneFolder": [
+   "lanePath"
   ],
   "Remove-TestBranch": [
    "branch",
@@ -1784,6 +1948,10 @@
   ],
   "Resolve-OctoLocationPath": [
    "path"
+  ],
+  "Resolve-OctoPesterFileSelection": [
+   "directory",
+   "filter"
   ],
   "Resolve-OctoRepoPathOverrides": [
    "branchRootPath",
@@ -1896,6 +2064,9 @@
    "TenantDatabasePrefix"
   ],
   "Set-WSLConfig": [],
+  "Split-FlowSequence": [
+   "Inner"
+  ],
   "Split-GlobList": [
    "Value"
   ],
@@ -2067,6 +2238,17 @@
    "source",
    "target"
   ],
+  "Sync-OctoWslSnapshot": [
+   "distro",
+   "laneCache",
+   "laneCatalog",
+   "laneFeed",
+   "laneKey",
+   "logFile",
+   "repo",
+   "repositoryPath",
+   "scratchFolder"
+  ],
   "Sync-Submodule": [
    "Json",
    "repositoryPath"
@@ -2121,6 +2303,16 @@
   ],
   "Test-EntryBudget": [
    "Findings",
+   "Repo",
+   "Rules"
+  ],
+  "Test-FrontmatterContinuation": [
+   "Block",
+   "Line"
+  ],
+  "Test-FrontmatterYaml": [
+   "Findings",
+   "Fix",
    "Repo",
    "Rules"
   ],
@@ -2230,6 +2422,9 @@
    "path",
    "unpushedCommits"
   ],
+  "Test-OctoForeignCheckoutAtRisk": [
+   "checkout"
+  ],
   "Test-OctoFrontendTestProject": [
    "project"
   ],
@@ -2266,6 +2461,9 @@
   "Test-OctoNodeResolves": [
    "Name",
    "Node"
+  ],
+  "Test-OctoNpmInstallNeeded": [
+   "workspace"
   ],
   "Test-OctoPackageVersionEligible": [
    "id",
@@ -2316,6 +2514,19 @@
    "path",
    "repo"
   ],
+  "Test-OctoWslAvailable": [],
+  "Test-OctoWslSdkMatch": [
+   "installed",
+   "required",
+   "rollForward"
+  ],
+  "Test-OctoWslTestHost": [
+   "distro",
+   "Json",
+   "PassThru",
+   "sdkRollForward",
+   "sdkVersion"
+  ],
   "Test-OpeningSentence": [
    "Findings",
    "Fix",
@@ -2358,6 +2569,9 @@
    "SiblingRoot",
    "Text"
   ],
+  "Test-YamlNonString": [
+   "Text"
+  ],
   "Undo-OctoEnvironmentCreation": [
    "created",
    "environmentPath"
@@ -2384,6 +2598,11 @@
   ],
   "Update-ClaudeShim": [
    "Content",
+   "Repo"
+  ],
+  "Update-Frontmatter": [
+   "Content",
+   "Path",
    "Repo"
   ],
   "Update-MeshmakerVersion": [
@@ -2484,6 +2703,11 @@
   "Write-OctoComposeDeprecation": [
    "Command"
   ],
+  "Write-OctoDevStackRestartNote": [
+   "By",
+   "ProcessId",
+   "StatePath"
+  ],
   "Write-OctoDevStackResult": [
    "Command",
    "Data",
@@ -2554,7 +2778,7 @@
  "excludeRepos": [
   "octo-mesh-deployment"
  ],
- "generated": "2026-11-30",
+ "generated": "2026-12-11",
  "nodes": {
   "AggregateConsumptionRecord": [
    1
@@ -2618,6 +2842,9 @@
    1
   ],
   "ConvertToCsv": [
+   1
+  ],
+  "Count": [
    1
   ],
   "CreateAssociationUpdate": [
@@ -2699,6 +2926,9 @@
    1
   ],
   "ExtractProcesses": [
+   1
+  ],
+  "Fail": [
    1
   ],
   "FilterEnergyData": [
@@ -2874,6 +3104,12 @@
    1
   ],
   "GroupBy": [
+   1
+  ],
+  "Gunzip": [
+   1
+  ],
+  "Gzip": [
    1
   ],
   "Hash": [
@@ -3522,6 +3758,12 @@
     "-tid",
     "-wm"
    ],
+   "CreateAgentHostCode": [
+    "--kind",
+    "--workstation",
+    "-k",
+    "-w"
+   ],
    "CreateApiResource": [
     "--description",
     "--displayName",
@@ -3746,7 +3988,14 @@
     "-f",
     "-pid"
    ],
-   "DeployTriggers": [],
+   "DeployTriggers": [
+    "--dataFlowRtId",
+    "--pipelineRtId",
+    "--triggerRtIds",
+    "-dfid",
+    "-pid",
+    "-tids"
+   ],
    "DeployWorkload": [
     "--workloadRtId",
     "-id"
@@ -3771,6 +4020,12 @@
    "DisableCommunication": [],
    "DisableReporting": [],
    "DisableStreamData": [],
+   "DownloadDump": [
+    "--file",
+    "--operationId",
+    "-f",
+    "-id"
+   ],
    "DownloadFile": [
     "--file",
     "--overwrite",
@@ -4207,6 +4462,14 @@
     "-rd",
     "-y"
    ],
+   "MoveTenant": [
+    "--dry-run",
+    "--newParentTenantId",
+    "--tenantId",
+    "-dr",
+    "-np",
+    "-tid"
+   ],
    "PreviewBlueprintUpdate": [
     "--failOnBlanking",
     "--failOnBlocked",
@@ -4265,20 +4528,6 @@
     "-minL",
     "-n"
    ],
-   "RedeemAiTicket": [
-    "--accessExpiresAt",
-    "--accessToken",
-    "--refreshExpiresAt",
-    "--refreshToken",
-    "--tenantId",
-    "--ticketCode",
-    "-aex",
-    "-at",
-    "-rex",
-    "-rt",
-    "-tc",
-    "-tid"
-   ],
    "RefreshBlueprintCatalogs": [
     "--catalogName",
     "-cn"
@@ -4286,6 +4535,10 @@
    "RefreshCatalogs": [
     "--catalogName",
     "-cn"
+   ],
+   "RegisterAiCredentials": [
+    "--claudePath",
+    "-cp"
    ],
    "RemoveClientFromGroup": [
     "--clientId",
@@ -4410,6 +4663,12 @@
    "ReviewTenantOwnership": [
     "--stamp",
     "-s"
+   ],
+   "RevokeAgentHost": [
+    "--workstation",
+    "--yes",
+    "-w",
+    "-y"
    ],
    "RevokeAiCredentials": [
     "--yes",
@@ -4549,7 +4808,14 @@
     "-id",
     "-y"
    ],
-   "UndeployTriggers": [],
+   "UndeployTriggers": [
+    "--dataFlowRtId",
+    "--pipelineRtId",
+    "--triggerRtIds",
+    "-dfid",
+    "-pid",
+    "-tids"
+   ],
    "UndeployWorkload": [
     "--workloadRtId",
     "--yes",
@@ -4962,6 +5228,7 @@
     "be8f3cf995416b51",
     "c4b34f7903a58767",
     "c8beff7a9d061d2f",
+    "d212e9f5cb3e5c9a",
     "d658c6b87b3f21f1",
     "d79011a69926a16b",
     "dbff76e63ddf0c09",
@@ -4985,6 +5252,7 @@
     "226492555703b05f",
     "2f304a446fad9949",
     "348ae3d4680a9b04",
+    "39f322721e39960a",
     "3b82b92a2fd4443a",
     "535c18d376fc2f0f",
     "583a8001fddcc519",
@@ -4997,12 +5265,14 @@
     "a02883609864fe7f",
     "a9bca53372fe2d5e",
     "b0b00866462ff9aa",
+    "b9923b4a212308a5",
     "c79cd096e2fad147",
     "cd46641263879e39",
     "cd5ee965af1162f3",
     "e309d7414b692e34",
     "ecb9558eeb31f3a3",
-    "ed5ee4656aa1e6ff"
+    "ed5ee4656aa1e6ff",
+    "faa426659499db21"
    ]
   },
   "octo-bot-services": {
@@ -5031,7 +5301,9 @@
   "octo-claude-pm": {
    "agentsMd": false,
    "claudeMd": true,
-   "docHashes": []
+   "docHashes": [
+    "8e4f14f9ad04fc37"
+   ]
   },
   "octo-claude-skills": {
    "agentsMd": false,
@@ -5129,11 +5401,13 @@
     "a63970d71322f58f",
     "a8548d3d933bd107",
     "a9ca3cec6a63ce05",
+    "b111ea4b5967d94b",
     "b36a4a0d73ef4d2e",
     "b48e58c341166601",
     "b67b3d308060be7f",
     "bada2854c362ee27",
     "c0aeeac20d9b81ab",
+    "c3c57fd9436ea44d",
     "c532ba6f017d50ca",
     "c539533d6fdccf12",
     "c8aac7f0f4782904",
@@ -5220,6 +5494,7 @@
     "361a6b5f115ab69b",
     "402d9a595b499f96",
     "42a0dafa1a98cb3f",
+    "48ff5a85d4bde88b",
     "4b92e16cea24da2c",
     "53c4b1e21b3082c2",
     "5a1372dd257c299f",
@@ -5458,7 +5733,9 @@
   "octo-pipeline-templates": {
    "agentsMd": false,
    "claudeMd": true,
-   "docHashes": []
+   "docHashes": [
+    "7449f8fe5cdaea71"
+   ]
   },
   "octo-platform-services": {
    "agentsMd": true,
@@ -5543,6 +5820,7 @@
     "338e579a61d16b0f",
     "b1707cad40407203",
     "bbe4474435d1b400",
+    "c051ef1d821236e4",
     "cc6096df97543215",
     "d8052c2b0f17bd11",
     "d86ff44a58dc91da",

@@ -566,6 +566,52 @@ Encode/decode Base64.
   targetPath: $.EncodedData
 ```
 
+### Gzip@1 / Gunzip@1
+
+SDK — all adapters. Compress a value with gzip (RFC 1952) and restore it byte-exact. Bytes are **base64 strings** in the data context (the data context has no binary type; same convention as `Hash@1` `inputFormat: Base64`). Never write an `ExecuteCSharp@1` for compression.
+
+`Gzip@1`:
+
+| Property | Type | Default | Description |
+|----------|------|---------|-------------|
+| `valuePath` / `value` | string | exactly one required | Value to compress (path) or a static string |
+| `targetPath` | string | required | Where to store the compressed bytes (base64 string); not the root `$` |
+| `inputType` | enum | String | `String` (text, encoded with `encoding`; a non-string JSON value is compressed as compact JSON) or `Bytes` (value is a base64 string) |
+| `encoding` | enum | Utf8 | Utf8, Utf16, Utf16BigEndian, Utf32, Ascii, Latin1 (no BOM; a character the encoding cannot represent fails the node) |
+| `compressionLevel` | enum | Optimal | Optimal, Fastest, SmallestSize |
+
+`Gunzip@1`:
+
+| Property | Type | Default | Description |
+|----------|------|---------|-------------|
+| `valuePath` / `value` | string | exactly one required | Compressed value (base64 string) |
+| `targetPath` | string | required | Where to store the restored text or bytes; not the root `$` |
+| `outputType` | enum | String | `String` (decoded with `encoding`; invalid bytes fail the node) or `Bytes` (base64 string) |
+| `encoding` | enum | Utf8 | as above |
+| `maxOutputBytes` | integer | 67108864 (64 MiB) | Fails above this decompressed size (decompression-bomb guard), 1 to 536870912 |
+
+Reads output of any gzip tool, also concatenated members; truncated or corrupt data and a wrong checksum fail the node. Errors are `[<node path>]: <code>: <node> <message>` with codes `COMPRESSION_INVALID_CONFIGURATION`, `COMPRESSION_VALUE_NOT_SET` (missing or null value, never a silent null), `COMPRESSION_INVALID_INPUT`, `COMPRESSION_INVALID_GZIP_DATA`, `COMPRESSION_OUTPUT_TOO_LARGE`, `COMPRESSION_INVALID_TEXT`. The schema is strict and requires exactly one of `value`/`valuePath` and a `targetPath` other than `$`; unknown properties are always rejected at deployment, the rest only when the controller has `EnablePipelineSchemaValidation` on (otherwise the node fails with `COMPRESSION_INVALID_CONFIGURATION` at run time). Do not compress revealed secrets: the output is reversible and not masked.
+
+Verify before store (standard nodes only):
+
+```yaml
+- type: Gzip@1
+  valuePath: $.xml
+  targetPath: $.xmlGz
+- type: Gunzip@1
+  valuePath: $.xmlGz
+  targetPath: $.xmlCheck
+- type: If@1
+  path: $.xmlCheck
+  operator: NotEquals
+  valuePath: $.xml
+  transformations:
+    - type: Fail@1
+      code: COMPRESSION_VERIFY_FAILED
+      message: Compressed payload does not restore to the original
+# then store $.xmlGz (CreateUpdateInfo@1 + ApplyChanges@1)
+```
+
 ### ConvertDataType@1
 
 Convert value to different type.
