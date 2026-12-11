@@ -7,6 +7,7 @@ All notable changes to the octo-claude-skills plugin. Format loosely follows [Ke
 ### Changed
 
 - **`octo-commit`** and the README no longer mention CodeRabbit (AB#10732, decided by Reimar Klammer 2026-12-09): the review app of octo-claude-pm (`meshmakers-review[bot]`) is the only automated review; with `octo-claude-pm` installed its `agent-operating-rules` §2.3 decide the review rounds (the app approves a head only after the recorded local review). The title format rule stays; without the plugin the skill waits for the repository's automated review, if any.
+- **`pipeline-expert`** — `LlmQuery@1` `keySource: Central` (AB#10733): `references/node-reference-mesh.md` gets the `keySource` row, a section *Central key* (the AI service's LLM gateway, the pipeline service account token, the fail-closed rules: Anthropic only, no `apiKey`/`baseUrl`/`providerEndpoint` on the AiConfiguration, a valid gateway URL; gateway refusals; `continueOnError` honoured), the temperature range 0.0-2.0 and two migration bullets (`keySource: Central` stays, temperature range).
 
 ## [0.28.30] — 2026-12-09
 
