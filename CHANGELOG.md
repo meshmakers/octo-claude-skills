@@ -12,6 +12,7 @@ All notable changes to the octo-claude-skills plugin. Format loosely follows [Ke
 - **`pipeline-expert`** — `Math@1` `roundingMode` (AB#10644): the `Math@1` table in `references/node-reference-sdk.md` documents `roundingMode` for `Round`: `ToEven` (default, banker's rounding on double) or `HalfUp` (commercial, on decimal, away from zero; exact up to 15 significant digits; NaN, Infinity or \|x\| > 7.9e28 skipped with a warning; `decimalPlaces` outside 0..28 fails the node).
 
 ## [0.28.29] — 2026-12-04
+## [Unreleased]
 
 ### Added
 
