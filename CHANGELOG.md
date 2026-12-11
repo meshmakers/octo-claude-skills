@@ -4,6 +4,15 @@ All notable changes to the octo-claude-skills plugin. Format loosely follows [Ke
 
 ## [0.28.31] — 2026-12-11
 
+### Added
+
+- **`pipeline-expert`** — `Sort@1` and `Take@1` (AB#9942, AB#9943, Feature AB#5953): new `### Sort@1` and `### Take@1` sections in `references/node-reference-sdk.md` (after `GroupBy@1`: keys and directions, stability, type order, null/missing last, count/skip bounds, `countPath`/`skipPath` rule, missing or non-array input, deploy-time rejection when the controller's `EnablePipelineSchemaValidation` is on, a Sort@1 + Take@1 "top N" example) and both nodes in the Transform list of `SKILL.md`. The two new `###` headings are page boundaries of the System.Ai.Builder page plan.
+- **`octo-devtools`** — integration tests in WSL (AB#10442): new paragraph in `SKILL.md` on `lane_test`/`base_test` running the container-based test projects (engine-mongodb, asset-repo) inside a WSL 2 distro when the daemon enables `tests.wsl`: one-time setup listed by `setup_check`, committed `HEAD` only, failure cases, the host per project in `job_status`, and `testHost: "windows"` as a per-run fallback.
+- **`pipeline-expert`** — `Fail@1` in the Control Flow tables of `SKILL.md` and `references/node-reference-sdk.md`:
+  ends the whole run as failed on purpose with `message` or `messagePath`, optional `code` (fixed format
+  `<code>: <message>`) and `conditionPath` (fails only on boolean `true`); ends the run also inside `ForEach@1` with
+  `continueOnError: true`, keeps OutputData set before (also on a leased run), masks secrets, strict schema, one warning line (AB#9941).
+
 ### Changed
 
 - **`octo-commit`** and the README no longer mention CodeRabbit (AB#10732, decided by Reimar Klammer 2026-12-09): the review app of octo-claude-pm (`meshmakers-review[bot]`) is the only automated review; with `octo-claude-pm` installed its `agent-operating-rules` §2.3 decide the review rounds (the app approves a head only after the recorded local review). The title format rule stays; without the plugin the skill waits for the repository's automated review, if any.
@@ -25,16 +34,6 @@ All notable changes to the octo-claude-skills plugin. Format loosely follows [Ke
 - **`pipeline-expert`** — `Count@1` (AB#9944, Feature AB#5953): new `### Count@1` section in `references/node-reference-sdk.md` (after `Take@1`: integer result, empty/missing/null give 0, non-array input fails naming the node path, missing or empty `targetPath` and unknown properties rejected at deploy when `EnablePipelineSchemaValidation` is on, a Sort@1 + Take@1 + Count@1 "top N with count" example). The new `###` heading is a page boundary of the System.Ai.Builder page plan.
 
 ## [0.28.29] — 2026-12-04
-## [Unreleased]
-
-### Added
-
-- **`pipeline-expert`** — `Sort@1` and `Take@1` (AB#9942, AB#9943, Feature AB#5953): new `### Sort@1` and `### Take@1` sections in `references/node-reference-sdk.md` (after `GroupBy@1`: keys and directions, stability, type order, null/missing last, count/skip bounds, `countPath`/`skipPath` rule, missing or non-array input, deploy-time rejection when the controller's `EnablePipelineSchemaValidation` is on, a Sort@1 + Take@1 "top N" example) and both nodes in the Transform list of `SKILL.md`. The two new `###` headings are page boundaries of the System.Ai.Builder page plan.
-- **`octo-devtools`** — integration tests in WSL (AB#10442): new paragraph in `SKILL.md` on `lane_test`/`base_test` running the container-based test projects (engine-mongodb, asset-repo) inside a WSL 2 distro when the daemon enables `tests.wsl`: one-time setup listed by `setup_check`, committed `HEAD` only, failure cases, the host per project in `job_status`, and `testHost: "windows"` as a per-run fallback.
-- **`pipeline-expert`** — `Fail@1` in the Control Flow tables of `SKILL.md` and `references/node-reference-sdk.md`:
-  ends the whole run as failed on purpose with `message` or `messagePath`, optional `code` (fixed format
-  `<code>: <message>`) and `conditionPath` (fails only on boolean `true`); ends the run also inside `ForEach@1` with
-  `continueOnError: true`, keeps OutputData set before (also on a leased run), masks secrets, strict schema, one warning line (AB#9941).
 
 ## [0.28.28] — 2026-12-02
 
