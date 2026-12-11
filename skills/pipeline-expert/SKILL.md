@@ -12,9 +12,7 @@ allowed-tools:
 
 ## Overview
 
-OctoMesh pipelines are YAML-defined ETL data flows executed by adapters. Each pipeline has **triggers** that start execution and **transformations** (an ordered list of nodes) that process data through a shared **DataContext** — a mutable JSON document accessed via JSONPath.
-
-An **Adapter** (`System.Communication/Adapter`) is a unified runtime that executes pipelines. Different implementations exist (Mesh, Zenon, Simulation, …) but all share the same CK type and execution model; each registers the nodes it supports — SDK-shared nodes plus adapter-specific ones. Pipelines handle entity CRUD, cross-adapter sync, import/export, notifications, reports, AI queries, anomaly detection, and more.
+OctoMesh pipelines are YAML-defined ETL data flows executed by adapters. Each pipeline has **triggers** that start execution and **transformations** (an ordered list of nodes) that process data through a shared **DataContext** — a mutable JSON document accessed via JSONPath. An **Adapter** (`System.Communication/Adapter`) is a unified runtime that executes pipelines. Different implementations exist (Mesh, Zenon, Simulation, …) but all share the same CK type and execution model; each registers the nodes it supports — SDK-shared nodes plus adapter-specific ones. Pipelines handle entity CRUD, cross-adapter sync, import/export, notifications, reports, AI queries, anomaly detection, and more.
 
 ## Source Code Research (MANDATORY)
 
@@ -167,6 +165,7 @@ This is an operational overview of the **most-used** nodes. The full property ta
 | `Switch@1` | Multi-branch by value (supports array case values) |
 | `SelectByPath@1` | Select and transform multiple paths |
 | `Group@1` | Structural no-op container — runs children inline on the same context; editor-grouping only, NO runtime effect (to group data use `GroupBy@1`) |
+| `Fail@1` | End the whole run as `Failed` on purpose: `message` or `messagePath`, optional `code` (`<code>: <message>`) and `conditionPath` (fails only on `true`); ends the run also inside `ForEach@1` with `continueOnError` |
 
 ### Extract (Data In)
 

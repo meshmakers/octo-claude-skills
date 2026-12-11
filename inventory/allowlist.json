@@ -81,6 +81,15 @@
    "name": "Invoke-OctoCliLoginStaging",
    "reason": "baseline 2026-11-25: not in inventory",
    "workItem": 9797
+  },
+  {
+   "files": [
+    "skills/pipeline-expert/*"
+   ],
+   "kind": "node",
+   "name": "Fail@1",
+   "reason": "new SDK control node of an open octo-communication-sdk pull request; drop this entry once the inventory refresh lists it from main",
+   "workItem": 9941
   }
  ]
 }
