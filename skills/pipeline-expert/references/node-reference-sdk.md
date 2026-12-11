@@ -174,6 +174,38 @@ A purely structural, no-op container for grouping nodes in the graphical editor 
       # ...
 ```
 
+### Fail@1
+
+Ends the **whole** pipeline execution as failed on purpose with the author's message: status `Failed`, failure kind `Failed`, the message as error message. An expected outcome, not a crash — use it instead of exception workarounds (invalid script, failing HTTP call) when a business condition is not met. No node after it runs.
+
+| Property | Type | Default | Description |
+|----------|------|---------|-------------|
+| `message` | string | — | The message of the failed execution. Exactly one of `message` / `messagePath` |
+| `messagePath` | string (JSONPath) | — | Message from the data context: a string as it is, any other value as compact JSON; no value → `No message found at path '<messagePath>'` (still fails) |
+| `code` | string | optional | Put in front of the message |
+| `conditionPath` | string (JSONPath) | optional | Fail only when the value is boolean `true`; `false`, `null` or missing → the next node runs with the data unchanged; any other type → ordinary error naming node path and condition path |
+
+- **Message format (fixed):** `<code>: <message>` with `code`, `<message>` without (a blank `code` counts as none). No CK attribute for the code.
+- **Secrets:** values registered as secret in the run (e.g. `RevealSecret@1`) are masked as `***` in message and code, also inside an object/array from `messagePath`.
+- **Strict schema:** at deploy, only when the controller validates pipeline schemas (`EnablePipelineSchemaValidation`, default off), both, neither, a blank value or an unknown property is rejected and the finding names the node path (e.g. `/transformations/2`). Without it the definition deploys: at run time both or neither fail the node (a blank value counts as not set), an unknown property fails when the adapter loads the pipeline, and a blank `code` is ignored.
+- **Loops:** inside `ForEach@1` it ends the whole run, also with `continueOnError: true` (never collected into `errorsPath`); the same through `If@1`, `Switch@1`, `For@1`, `Group@1`.
+- **OutputData:** a value stored before by `SetPipelineExecutionResult@1` is still reported on the failed execution, also for a leased run on a pool member (the lease release carries it and the controller stores it).
+- **Buffer:** inside `BufferData@1` it ends the scheduled flush (no execution record); the chunk stays unsent and goes out with the next flush, the other chunks are still sent in the same flush (a `Fail@1` that repeats on one chunk holds back only that chunk).
+- **Availability:** needs an adapter built with an octo-communication-sdk that has `Fail@1` (AB#9941); an older adapter refuses the node type when it loads the pipeline.
+- **HTTP trigger:** answers HTTP 500 with the message in `errorMessage`.
+- **Logging:** one warning line with node path and message, no error, no stack trace.
+
+```yaml
+- type: SetPipelineExecutionResult@1
+  path: $.summary
+- type: Fail@1
+  conditionPath: $.summary.hasErrors
+  code: GAP_SEND_FAILED
+  message: no gap requests sent
+- type: ApplyChanges@2          # skipped when the run failed
+  entityUpdatesPath: $.updates
+```
+
 ---
 
 ## Extract Nodes
@@ -330,6 +362,39 @@ Static `count` ≤ 0 → empty array; `count` beyond the list → whole remainin
   path: $.ranked
   targetPath: $.top3
   count: 3                 # or countPath: $.limit, skipPath: $.offset for paging
+```
+
+### Count@1
+
+Write the number of items of an array to `targetPath` as an integer (SDK node — available on **all** adapters). No filter: filter the list first, then count it.
+
+| Property | Type | Default | Description |
+|----------|------|---------|-------------|
+| `path` | string | `$` | Source array path (inherited) |
+| `targetPath` | string | required | Where to write the count; a JSON number without fraction (`7`, not `7.0`) |
+
+The configured `path` holds an empty array, no value or `null` → `0` is written (unlike `Sort@1`/`Take@1`, the target is always set). An omitted `path` is not a missing value: it defaults to `$`, so an object root fails and an array root is counted. An object or a primitive at `path` fails the node, error names the node path — it is never counted as 1.
+
+Strict schema: a missing, empty or blank `targetPath`, or an unknown property, is rejected at deploy with the node path, but only when `EnablePipelineSchemaValidation` is on (default off). Without it the pipeline deploys, and a missing, empty or blank `targetPath` fails the node at runtime with a `PipelineConfigurationException` naming the node path — it never falls back to `$`. An explicit `targetPath: $` replaces the whole data context with the number.
+
+Write settings: the defaults (`Overwrite`, `Simple`, `Extend`) write the plain number; `targetValueKind: Array` writes `[7]`; `Append`/`Prepend` add the count to the array at `targetPath` (a new one-item array where there is no value, a failure on a non-array).
+
+Top N with count, no `ExecuteCSharp@1`:
+
+```yaml
+- type: Sort@1             # highest value first
+  path: $.items
+  targetPath: $.ranked
+  keys:
+    - keyPath: $.value
+      direction: Descending
+- type: Take@1             # keep the top 50
+  path: $.ranked
+  targetPath: $.top
+  count: 50
+- type: Count@1            # 50, or fewer when the list is shorter
+  path: $.top
+  targetPath: $.topCount
 ```
 
 ---
@@ -531,6 +596,52 @@ Encode/decode Base64.
   path: $.items[*]
   sourcePath: $.RawData
   targetPath: $.EncodedData
+```
+
+### Gzip@1 / Gunzip@1
+
+SDK — all adapters. Compress a value with gzip (RFC 1952) and restore it byte-exact. Bytes are **base64 strings** in the data context (the data context has no binary type; same convention as `Hash@1` `inputFormat: Base64`). Never write an `ExecuteCSharp@1` for compression.
+
+`Gzip@1`:
+
+| Property | Type | Default | Description |
+|----------|------|---------|-------------|
+| `valuePath` / `value` | string | exactly one required | Value to compress (path) or a static string |
+| `targetPath` | string | required | Where to store the compressed bytes (base64 string); not the root `$` |
+| `inputType` | enum | String | `String` (text, encoded with `encoding`; a non-string JSON value is compressed as compact JSON) or `Bytes` (value is a base64 string) |
+| `encoding` | enum | Utf8 | Utf8, Utf16, Utf16BigEndian, Utf32, Ascii, Latin1 (no BOM; a character the encoding cannot represent fails the node) |
+| `compressionLevel` | enum | Optimal | Optimal, Fastest, SmallestSize |
+
+`Gunzip@1`:
+
+| Property | Type | Default | Description |
+|----------|------|---------|-------------|
+| `valuePath` / `value` | string | exactly one required | Compressed value (base64 string) |
+| `targetPath` | string | required | Where to store the restored text or bytes; not the root `$` |
+| `outputType` | enum | String | `String` (decoded with `encoding`; invalid bytes fail the node) or `Bytes` (base64 string) |
+| `encoding` | enum | Utf8 | as above |
+| `maxOutputBytes` | integer | 67108864 (64 MiB) | Fails above this decompressed size (decompression-bomb guard), 1 to 536870912 |
+
+Reads output of any gzip tool, also concatenated members; truncated or corrupt data and a wrong checksum fail the node. Errors are `[<node path>]: <code>: <node> <message>` with codes `COMPRESSION_INVALID_CONFIGURATION`, `COMPRESSION_VALUE_NOT_SET` (missing or null value, never a silent null), `COMPRESSION_INVALID_INPUT`, `COMPRESSION_INVALID_GZIP_DATA`, `COMPRESSION_OUTPUT_TOO_LARGE`, `COMPRESSION_INVALID_TEXT`. The schema is strict and requires exactly one of `value`/`valuePath` and a `targetPath` other than `$`; unknown properties are always rejected at deployment, the rest only when the controller has `EnablePipelineSchemaValidation` on (otherwise the node fails with `COMPRESSION_INVALID_CONFIGURATION` at run time). Do not compress revealed secrets: the output is reversible and not masked.
+
+Verify before store (standard nodes only):
+
+```yaml
+- type: Gzip@1
+  valuePath: $.xml
+  targetPath: $.xmlGz
+- type: Gunzip@1
+  valuePath: $.xmlGz
+  targetPath: $.xmlCheck
+- type: If@1
+  path: $.xmlCheck
+  operator: NotEquals
+  valuePath: $.xml
+  transformations:
+    - type: Fail@1
+      code: COMPRESSION_VERIFY_FAILED
+      message: Compressed payload does not restore to the original
+# then store $.xmlGz (CreateUpdateInfo@1 + ApplyChanges@1)
 ```
 
 ### ConvertDataType@1

@@ -2,6 +2,25 @@
 
 All notable changes to the octo-claude-skills plugin. Format loosely follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [0.28.31] — 2026-12-11
+
+### Added
+
+- **`pipeline-expert`** — `Sort@1` and `Take@1` (AB#9942, AB#9943, Feature AB#5953): new `### Sort@1` and `### Take@1` sections in `references/node-reference-sdk.md` (after `GroupBy@1`: keys and directions, stability, type order, null/missing last, count/skip bounds, `countPath`/`skipPath` rule, missing or non-array input, deploy-time rejection when the controller's `EnablePipelineSchemaValidation` is on, a Sort@1 + Take@1 "top N" example) and both nodes in the Transform list of `SKILL.md`. The two new `###` headings are page boundaries of the System.Ai.Builder page plan.
+- **`octo-devtools`** — integration tests in WSL (AB#10442): new paragraph in `SKILL.md` on `lane_test`/`base_test` running the container-based test projects (engine-mongodb, asset-repo) inside a WSL 2 distro when the daemon enables `tests.wsl`: one-time setup listed by `setup_check`, committed `HEAD` only, failure cases, the host per project in `job_status`, and `testHost: "windows"` as a per-run fallback.
+- **`pipeline-expert`** — `Fail@1` in the Control Flow tables of `SKILL.md` and `references/node-reference-sdk.md`:
+  ends the whole run as failed on purpose with `message` or `messagePath`, optional `code` (fixed format
+  `<code>: <message>`) and `conditionPath` (fails only on boolean `true`); ends the run also inside `ForEach@1` with
+  `continueOnError: true`, keeps OutputData set before (also on a leased run), masks secrets, strict schema, one warning line (AB#9941).
+
+### Changed
+
+- **`octo-commit`** and the README no longer mention CodeRabbit (AB#10732, decided by Reimar Klammer 2026-12-09): the review app of octo-claude-pm (`meshmakers-review[bot]`) is the only automated review; with `octo-claude-pm` installed its `agent-operating-rules` §2.3 decide the review rounds (the app approves a head only after the recorded local review). The title format rule stays; without the plugin the skill waits for the repository's automated review, if any.
+- **`pipeline-expert`** — `LlmQuery@1` `keySource: Central` (AB#10733): `references/node-reference-mesh.md` gets the `keySource` row, a section *Central key* (the AI service's LLM gateway, the pipeline service account token, the fail-closed rules: Anthropic only, no `apiKey`/`baseUrl`/`providerEndpoint` on the AiConfiguration, a valid gateway URL; gateway refusals; `continueOnError` honoured), the temperature range 0.0-2.0 and two migration bullets (`keySource: Central` stays, temperature range).
+### Added
+
+- **`pipeline-expert`** — `Gzip@1` and `Gunzip@1` (Feature AB#9505): new `### Gzip@1 / Gunzip@1` section in `references/node-reference-sdk.md` (before `ConvertDataType@1`: properties and defaults, base64 byte representation, strict encodings, `maxOutputBytes`, error codes, strict schema, a verify-before-store example with `If@1` and `Fail@1`) and both nodes in the Transform list of `SKILL.md`. The new `###` heading is a page boundary of the System.Ai.Builder page plan.
+
 ## [0.28.30] — 2026-12-09
 
 ### Changed
@@ -10,13 +29,11 @@ All notable changes to the octo-claude-skills plugin. Format loosely follows [Ke
 - **`octo`** — octo-cli output is masked by default (AB#6695, Feature AB#5953): the Secrets Rule in `SKILL.md` says that `AuthStatus` masks the access token, its signature and the refresh token and `GetAdapter` masks the credentials of the adapter and pipeline configurations, that the opt-in flags `--show-token` (`-st`) and `--show-secrets` (`-ss`) are never used in an agent session, that plain `AuthStatus` renews an expired token without printing it when there is a refresh token (a client_credentials context runs `LogInClientCredentials` again), and points to octo-claude-pm's `agent-operating-rules` when that plugin is installed. `references/command-reference.md` lists both flags in the `AuthStatus` and `GetAdapter` sections and notes that `-ss` of `GetAdapter` is not `--secret-stdin`.
 - **`pipeline-expert`** — read cap of runtime reads (AB#8911, Feature AB#8793): new paragraph at the top of "Extract Nodes" in `references/node-reference-mesh.md` on the mesh adapter's `RuntimeReadGuard` options `DefaultTake`, `MaxResultTake` and mode `Enforce` for `GetRtEntitiesByType@1` and `GetQueryById@1` (`GetRtEntitiesByWellKnownName@1` is never capped), the error code `RUNTIME_READ_UNBOUNDED`, the validation warning `RUNTIME_READ_WITHOUT_TAKE` and the recommended page size (`take` of at most 1000, or at most `MaxResultTake` when the operator set a lower one, with `skip` advanced by the entities returned). No new `###` heading.
 - **`pipeline-expert`** — `Math@1` `roundingMode` (AB#10644): the `Math@1` table in `references/node-reference-sdk.md` documents `roundingMode` for `Round`: `ToEven` (default, banker's rounding on double) or `HalfUp` (commercial, on decimal, away from zero; exact up to 15 significant digits; NaN, Infinity or \|x\| > 7.9e28 skipped with a warning; `decimalPlaces` outside 0..28 fails the node).
-
-## [0.28.29] — 2026-12-04
-
 ### Added
 
-- **`pipeline-expert`** — `Sort@1` and `Take@1` (AB#9942, AB#9943, Feature AB#5953): new `### Sort@1` and `### Take@1` sections in `references/node-reference-sdk.md` (after `GroupBy@1`: keys and directions, stability, type order, null/missing last, count/skip bounds, `countPath`/`skipPath` rule, missing or non-array input, deploy-time rejection when the controller's `EnablePipelineSchemaValidation` is on, a Sort@1 + Take@1 "top N" example) and both nodes in the Transform list of `SKILL.md`. The two new `###` headings are page boundaries of the System.Ai.Builder page plan.
-- **`octo-devtools`** — integration tests in WSL (AB#10442): new paragraph in `SKILL.md` on `lane_test`/`base_test` running the container-based test projects (engine-mongodb, asset-repo) inside a WSL 2 distro when the daemon enables `tests.wsl`: one-time setup listed by `setup_check`, committed `HEAD` only, failure cases, the host per project in `job_status`, and `testHost: "windows"` as a per-run fallback.
+- **`pipeline-expert`** — `Count@1` (AB#9944, Feature AB#5953): new `### Count@1` section in `references/node-reference-sdk.md` (after `Take@1`: integer result, empty/missing/null give 0, non-array input fails naming the node path, missing or empty `targetPath` and unknown properties rejected at deploy when `EnablePipelineSchemaValidation` is on, a Sort@1 + Take@1 + Count@1 "top N with count" example). The new `###` heading is a page boundary of the System.Ai.Builder page plan.
+
+## [0.28.29] — 2026-12-04
 
 ## [0.28.28] — 2026-12-02
 
