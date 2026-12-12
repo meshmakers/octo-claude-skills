@@ -1261,6 +1261,7 @@ One LLM query node for two provider APIs: `provider: Anthropic` (default; the An
 |----------|------|---------|-------------|
 | `provider` | enum | `Anthropic` | `Anthropic` or `OpenAiCompatible`. `OpenAiCompatible` needs the `providerEndpoint` of the AiConfiguration (below) |
 | `apiKeyConfigurationName` | string | required in practice | Without it the node has no key and no `providerEndpoint`. With `provider: OpenAiCompatible` (also a keyless Ollama) it fails before any request with "LlmQuery@1 with provider OpenAiCompatible needs the providerEndpoint of AiConfiguration ''. No request was sent.", whatever `continueOnError` says. With `provider: Anthropic` it fails with "API key is required. Set 'apiKeyConfigurationName' to an AiConfiguration that holds an 'apiKey' or a 'providerEndpoint'."; with `continueOnError: true` that error is only logged and the data goes on. Well-known name of the `AiConfiguration` with `apiKey` and/or the sealed `providerEndpoint`; its `aiModel`, `maxTokens`, `temperature`, `mcpServerUrl` win over the node's values |
+| `keySource` | enum | `Configured` | `Configured` = the AiConfiguration's key. `Central` = the central Meshmakers key through the AI service's LLM gateway (see *Central key* below); `provider: Anthropic` only |
 | `model` | string | none | Model id as the provider expects it; on Microsoft Foundry and Azure OpenAI the **deployment name**. Order: template → AiConfiguration `aiModel` → `model` |
 | `promptTemplateName` | string | optional | Well-known name of a `System.Ai/AiPromptTemplate` (system prompt, question, model, temperature, maxTokens); needs a `Uses` association like the AiConfiguration |
 | `question` | string | optional* | Task for the model. *Required unless the template supplies one; overrides the template's text |
@@ -1269,7 +1270,7 @@ One LLM query node for two provider APIs: `provider: Anthropic` (default; the An
 | `dataPaths` | string[] | optional | Further paths appended to the prompt as context |
 | `conversationHistoryPath` | string | optional | Array of `{role, content}` entries sent as earlier messages |
 | `maxTokens` | int | 4096 | Max response tokens. Order: template → AiConfiguration → node |
-| `temperature` | double | unset | 0.0-1.0; unset = not sent, the model's default applies. Order: template → AiConfiguration → node. See *Temperature* |
+| `temperature` | double | unset | 0.0-2.0 (Anthropic accepts 0-1); unset = not sent, the model's default applies. Order: template → AiConfiguration → node. See *Temperature* |
 | `responseFormat` | string | `json` | `json` or `text`; any other value is refused when the definition is read |
 | `jsonFormatSample` | string | empty | Optional example JSON appended to the prompt (not used with `jsonSchema`) |
 | `jsonSchema` | string | optional | JSON Schema the answer must satisfy (provider structured outputs, then validation) — as for `AnthropicAiQuery@1` |
@@ -1320,6 +1321,25 @@ Where the request goes is **not a node setting**. It is the optional attribute `
 
 Plain `http` works for loopback only, so an Ollama in the cluster needs https. `AnthropicAiQuery@1` does not read `providerEndpoint`.
 
+#### Central key (`keySource: Central`)
+
+Every model call goes to `{Adapter:LlmGatewayUrl}/llm/anthropic/v1/messages` (env `OCTO_ADAPTER__LLMGATEWAYURL`) with the pipeline service account token (scope `ai.llm.invoke`, masked in logs); the AI service forwards it with the central key, meters it and charges the tenant's spend cap. The tenant needs AI enabled and `SetAiSpendCap` with key source `CentralKey`.
+
+- **Fail closed before any request**: a provider other than `Anthropic`; an AiConfiguration (`apiKeyConfigurationName`) that sets `apiKey`, `baseUrl` or `providerEndpoint` (the error names the attribute, never the value); no valid gateway URL (absolute http/https, no user info, query or fragment); no gateway token. No tenant key is ever sent.
+- The AiConfiguration may still supply model, `maxTokens`, `temperature` and the MCP server; without one, set `model` on the node.
+- Gateway refusals (spend cap reached, meter unavailable, key source not `CentralKey`, AI not enabled) fail the query with the gateway's reason.
+- These errors honour `continueOnError` (unlike `AnthropicAiQuery@1`, whose central-key configuration errors always fail).
+
+```yaml
+- type: LlmQuery@1
+  keySource: Central
+  model: claude-sonnet-4-6
+  question: "Summarise the document."
+  path: $.document.text
+  responseFormat: text
+  targetPath: $.ai.summary
+```
+
 #### Precedence, temperature and limits
 
 - **Settings:** model, `maxTokens` and `temperature` resolve prompt template → AiConfiguration → node; `mcpServerUrl` AiConfiguration → node. An AiConfiguration carries the CK defaults `MaxTokens` 4000 and `Temperature` 0.1, and these **win over the node's `maxTokens` and `temperature`**: with `apiKeyConfigurationName` set, 4000 / 0.1 apply unless the template or the AiConfiguration says otherwise. To change them, change the AiConfiguration (or use a prompt template).
@@ -1334,6 +1354,8 @@ Change `type: AnthropicAiQuery@1` to `type: LlmQuery@1`; `provider` defaults to 
 
 - **No inline `apiKey`** — move the key to an AiConfiguration and set `apiKeyConfigurationName`.
 - **`identity: Caller`** instead of `mcpDelegateToCaller: true`.
+- **`keySource: Central` stays** — keep it, drop `apiKey`; the AiConfiguration must not set `apiKey`, `baseUrl` or `providerEndpoint`.
+- **`temperature`** range 0.0-2.0 (was 0.0-1.0).
 - **Other node defaults:** `temperature` unset (was 0.1), `maxTokens` 4096 (was 1000), `jsonFormatSample` empty (was a built-in sample). Values from a template or an AiConfiguration win as before.
 - New: `provider`, the AiConfiguration's `providerEndpoint`, `maxToolResultChars`. The MCP client name in the handshake is `OctoMesh-LlmQueryNode`.
 

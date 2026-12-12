@@ -1,6 +1,6 @@
 ---
 name: octo-commit
-description: "Structured workflow for committing finished work across OctoMesh repositories: scans repos for changes, resolves the Azure DevOps work item (creates only a Bug or Task; User Stories come from the Product Owner), builds the AB# commit message and PR title (AB#<id> <Fix|New|Chore|Refactor|Test|Docs>: …), verifies with the repository's own build, test and lint, and optionally opens a PR and hands it over for review: with octo-claude-pm installed its agent-operating-rules decide the CodeRabbit review rounds and the merge queue; the developer merges, never the agent. Enforces the review checkpoint — never pushes or opens a PR without explicit user approval in the current session. Trigger on: commit, push, PR, pull request, PR title, merge, finish work, done, ship it, wrap up, AB#, work item, CodeRabbit, title check, ready to commit, close task, create branch, feature branch, feat/, dev/, Azure DevOps."
+description: "Structured workflow for committing finished work across OctoMesh repositories: scans repos for changes, resolves the Azure DevOps work item (creates only a Bug or Task; User Stories come from the Product Owner), builds the AB# commit message and PR title (AB#<id> <Fix|New|Chore|Refactor|Test|Docs>: …), verifies with the repository's own build, test and lint, and optionally opens a PR and hands it over for review: with octo-claude-pm installed its agent-operating-rules decide the review rounds and the merge queue; the developer merges, never the agent. Enforces the review checkpoint — never pushes or opens a PR without explicit user approval in the current session. Trigger on: commit, push, PR, pull request, PR title, merge, finish work, done, ship it, wrap up, AB#, work item, title check, ready to commit, close task, create branch, feature branch, feat/, dev/, Azure DevOps."
 allowed-tools:
   - "Bash(git status:*)"
   - "Bash(git diff:*)"
@@ -66,7 +66,7 @@ The steps below hold with and without the plugin; where they differ, they say so
 AB#<WorkItemId> <Type>: <Description>
 ```
 
-The same format applies to commit messages and PR titles. `<Type>` is exactly one of `Fix`, `New`, `Chore`, `Refactor`, `Test`, `Docs` — CodeRabbit's title check (org-wide config in `meshmakers/coderabbit`) flags any other word (`Change`, `Feat`, `Update`) or a missing type. Automated commits (release manifests, docs-harvest bots, dependabot) and merge commits are exempt. Source: [meshmaker Development Guidelines](https://dev.azure.com/meshmakers/OctoMesh/_wiki/wikis/OctoMesh.wiki/141/Development-Guidelines-for-meshmaker-Teams).
+The same format applies to commit messages and PR titles. `<Type>` is exactly one of `Fix`, `New`, `Chore`, `Refactor`, `Test`, `Docs` — the review app's title rule flags any other word (`Change`, `Feat`, `Update`) or a missing type. Automated commits (release manifests, docs-harvest bots, dependabot) and merge commits are exempt. Source: [meshmaker Development Guidelines](https://dev.azure.com/meshmakers/OctoMesh/_wiki/wikis/OctoMesh.wiki/141/Development-Guidelines-for-meshmaker-Teams).
 
 | Type | Use for | Example |
 |------|---------|---------|
@@ -407,15 +407,14 @@ az repos pr create \
 
 Report the PR URL(s) to the user when done.
 
-**After the PR is open: review and merge.** If the plugin `octo-claude-pm` is installed, its `agent-operating-rules` §2.3 apply and this skill does not restate them: the CodeRabbit review rounds, which findings to collect and how to answer them, when a PR is ready, queuing it with `request_merge`, asking the developer to test it, and naming a larger change in the merge request and the test request (there is no human code review; agents never add human reviewers). The developer merges, never the agent.
+**After the PR is open: review and merge.** If the plugin `octo-claude-pm` is installed, its `agent-operating-rules` §2.3 apply and this skill does not restate them: the review rounds of the review app (it approves a head only after the recorded local review), which findings to collect and how to answer them, when a PR is ready, queuing it with `request_merge`, asking the developer to test it, and naming a larger change in the merge request and the test request (there is no human code review; agents never add human reviewers). The developer merges, never the agent.
 
 Without `octo-claude-pm` (GitHub repos; `$repo_slug` as for `gh pr create`):
 
-- CodeRabbit (`coderabbitai[bot]`) reviews every non-draft PR automatically; if no review starts, comment `@coderabbitai review`.
-- If the *Title check* in the pre-merge checks of CodeRabbit's PR comment failed, correct the title with `gh pr edit <n> --repo "$repo_slug" --title "AB#<id> <Type>: …"` — the `CodeRabbit` status can stay green while the title check fails.
+- If the repository has an automated review, wait for its review of the current head; a title the review flags is corrected with `gh pr edit <n> --repo "$repo_slug" --title "AB#<id> <Type>: …"`.
 - Check every finding against the code and the work item instead of applying it blindly; fix the valid ones, decline the rest with a reason, and answer each thread.
 - For a change across repositories, the upstream PRs are merged and their packages published first: a green local DebugL build does not show that the downstream PR builds from the remote feeds. In the hand-over, report the merge order and every upstream package that is not yet published.
-- Report the PR as ready only once CodeRabbit's review of the current head commit is complete (no pending `CodeRabbit` check, `gh pr checks <n> --repo "$repo_slug"`), the title check passed and every finding is answered.
+- Report the PR as ready only once the review of the current head commit is complete (no pending check, `gh pr checks <n> --repo "$repo_slug"`), the title is correct and every finding is answered.
 - **Do not merge the PR yourself** (no `gh pr merge`, no `--admin`, no `--auto`, no approving): leave testing and merging to the developer or a maintainer of the repository.
 
 ---
@@ -447,10 +446,9 @@ See [repo-remotes.md](references/repo-remotes.md) for the full directory-to-remo
 | Pushing without approval | Get explicit go-ahead **this session** before any push/PR |
 | Committing without work item | Always resolve AB# first -- search, or get one (Step 4) |
 | Wrong WIQL command | Use `az boards query --wiql`, NOT `az boards work-item query` |
-| Wrong or missing type (`Change`, `Feat`, `AB#123: …`) | Exactly one of `Fix`, `New`, `Chore`, `Refactor`, `Test`, `Docs` — CodeRabbit's title check flags anything else |
-| Applying CodeRabbit findings blindly | Check each against the code and the work item; fix the valid ones, decline the rest with a reason |
+| Wrong or missing type (`Change`, `Feat`, `AB#123: …`) | Exactly one of `Fix`, `New`, `Chore`, `Refactor`, `Test`, `Docs` — the review app's title rule flags anything else |
+| Applying review findings blindly | Check each against the code and the work item; fix the valid ones, decline the rest with a reason |
 | Merging the PR yourself (`gh pr merge`, `--admin`, `--auto`) | Never; the developer tests and merges — with `octo-claude-pm` installed, follow its `agent-operating-rules` §2.3 |
-| Trusting the green `CodeRabbit` status | Read the pre-merge checks in CodeRabbit's PR comment; a failed title check can leave the status green |
 | Creating a new Issue | Issue is legacy — use a User Story, Bug or Task under a Feature |
 | Agent creating a User Story | With `octo-claude-pm`, ask the PO agent of the software part; agents create only Bugs and Tasks |
 | Committing against an Epic or Feature | Reference a User Story / Bug / Task under the Feature (Step 4) |
