@@ -2,6 +2,12 @@
 
 All notable changes to the octo-claude-skills plugin. Format loosely follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased]
+
+### Added
+
+- **`pipeline-expert`** — `schemaEnforcement` of `AnthropicAiQuery@1` and `LlmQuery@1` (AB#10917): rows in both parameter tables of `references/node-reference-mesh.md` and a paragraph after *Guaranteed JSON*: `provider` (default, unchanged) or `validateOnly` (no schema sent in the first and repair calls; local repair, validation and repair calls unchanged), when to use it, and the automatic validate-only of the Anthropic Messages API for a schema with more than 24 optional or 16 union-typed properties (one Info line; at 24/16 unchanged; OpenAI-compatible endpoints keep their schema).
+
 ## [0.28.31] — 2026-12-11
 
 ### Added
