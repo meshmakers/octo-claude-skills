@@ -371,6 +371,35 @@ octo-cli -c GetClientMirrors -id <clientId>
 |---|---|---|---|
 | `-id` | `clientId` | The ClientId whose mirror sub-tenants to list | Yes |
 
+#### GetClientMirrorRoles / SetClientMirrorRoles
+A mirror holds no roles of its own; a confidential client-credentials client carries the list of roles its mirrors get
+(`Client.MirrorRoleNames`, System.Identity 3.9.0). Identity assigns the listed roles to every mirror, also in child and nested
+tenants created later. `SetClientMirrorRoles` is a **dry run by default** (one row per child tenant); `-apply` writes.
+```
+octo-cli -c GetClientMirrorRoles -id <clientId> [-j]
+octo-cli -c SetClientMirrorRoles -id <clientId> -r <role1,role2> [-apply] [-j]
+octo-cli -c SetClientMirrorRoles -id <clientId> -clear [-apply]
+```
+| Flag | Long | Description | Required |
+|---|---|---|---|
+| `-id` | `clientId` | The original client (a confidential client_credentials client of the context's tenant) | Yes |
+| `-r` | `roles` | The complete list of role names, comma-separated; **replaces** the stored list | No |
+| `-clear` | `clear` | Clear the list: removes every role identity manages on the mirrors (roles set by hand stay) | No |
+| `-apply` | `apply` | Write the list and reconcile the mirrors (without it nothing is written) | No |
+| `-j` | `json` | Output as JSON | No |
+
+Rules: the caller needs `TenantManagement` and must hold every built-in role it lists; `TenantManagement`, `UserManagement`,
+`SecretManagement`, `AdminPanelManagement`, `AiBudgetAdmin` and `ClientProvisioning` are never mirrored
+(`MIRROR_ROLE_NOT_ALLOWED`). Per mirror, a role no longer listed is removed only where identity assigned or adopted it; a role set
+by hand stays (`HAND-SET`); a role the child tenant's administrator removed is recorded as declined and not assigned again.
+
+**CD deploy clients** (`ci-deploy-<cluster>`) need only the narrow built-in role `WorkloadDeployment` (System.Identity.Bootstrap
+1.14.0, System.Communication 4.26.0): it admits `DeployableWorkload.SetChartVersion-1` and `Deploy-1` only (octo-cli
+`UpdateWorkloadChartVersion`, `DeployWorkload`), not pipeline execution, secret rotation or undeploy. Switching a deploy client
+from `CommunicationManagement` to `WorkloadDeployment` changes the mirror list and the client's own role in its tenant; where the
+platform repositories are available, use the guarded switch script of the deployment repository (dry run, refusals, rollback)
+instead of a bare `SetClientMirrorRoles`.
+
 #### SetClientAutoProvision
 Flips the `AutoProvisionInChildTenants` flag on an existing client. Flipping to `true` does not auto-backfill.
 ```

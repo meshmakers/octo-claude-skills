@@ -2,6 +2,12 @@
 
 All notable changes to the octo-claude-skills plugin. Format loosely follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased]
+
+### Added
+
+- **`octo`** — mirror roles and the narrow CD role (AB#10048, Feature AB#5701): `references/command-reference.md` documents `GetClientMirrorRoles` / `SetClientMirrorRoles` (flags `-id`, `-r`, `-clear`, `-apply`, `-j`; dry run by default; caller rule, deny-list, managed vs hand-set vs declined roles) and that CD deploy clients need only `WorkloadDeployment` (System.Identity.Bootstrap 1.14.0, System.Communication 4.26.0); `SKILL.md` lists both commands in the identity table.
+
 ## [0.28.31] — 2026-12-11
 
 ### Added
