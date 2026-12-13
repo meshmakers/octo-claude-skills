@@ -2,6 +2,15 @@
 
 All notable changes to the octo-claude-skills plugin. Format loosely follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased]
+
+### Changed
+
+- **`octo`** — bot job API (AB#10948, Feature AB#5706): `references/command-reference.md` says which commands run through
+  the asynchronous `System.Bot/TenantRepository` methods (`Dump`, `ExportArchiveData`, `ImportArchiveData` in the tenant of
+  the context), that downloads use `<tenant>/v1/jobs/download`, that `Restore` and the job types without an operation handle
+  stay on the deprecated job API, and that such a command logs one deprecation warning per endpoint.
+
 ## [0.28.31] — 2026-12-11
 
 ### Added
