@@ -126,6 +126,10 @@
    "ElapsedSeconds",
    "State"
   ],
+  "Complete-OctoBuildOutputLog": [
+   "path",
+   "success"
+  ],
   "Convert-OctoEnvironmentConsumerToFeature": [
    "branchName",
    "environmentPath",
@@ -192,7 +196,13 @@
    "value"
   ],
   "ConvertTo-OctoTestLockReport": [
+   "maxHoldSeconds",
    "owner"
+  ],
+  "ConvertTo-OctoTestLockTicketReport": [
+   "alive",
+   "position",
+   "ticket"
   ],
   "ConvertTo-OctoTestUtc": [
    "value"
@@ -264,9 +274,12 @@
   ],
   "Enter-OctoTestLock": [
    "LockPath",
+   "MaxHoldSeconds",
+   "OnQueue",
    "OnWait",
    "PollMilliseconds",
    "Run",
+   "TicketStaleSeconds",
    "TimeoutSeconds"
   ],
   "Exit-OctoTestLock": [
@@ -328,8 +341,17 @@
   "Format-OctoTestDuration": [
    "seconds"
   ],
+  "Format-OctoTestLockFailure": [
+   "lock",
+   "lockFile",
+   "maxHoldSeconds",
+   "timeoutSeconds"
+  ],
   "Format-OctoTestLockOwner": [
    "owner"
+  ],
+  "Format-OctoTestLockWait": [
+   "timeoutSeconds"
   ],
   "Format-RoutingTable": [
    "Route",
@@ -464,6 +486,12 @@
    "Config",
    "Markdown",
    "Tier"
+  ],
+  "Get-OctoAngularTestTargets": [
+   "directory"
+  ],
+  "Get-OctoAngularWorkspaces": [
+   "root"
   ],
   "Get-OctoAspNetDevCertProfile": [
    "Address",
@@ -717,6 +745,9 @@
   "Get-OctoFileSha512": [
    "path"
   ],
+  "Get-OctoFrontendCheckProjects": [
+   "repositoryPath"
+  ],
   "Get-OctoFrontendTestProjects": [
    "repositoryPath"
   ],
@@ -808,6 +839,11 @@
   "Get-OctoMainRepoNames": [],
   "Get-OctoMsBuildPropertiesHash": [
    "properties"
+  ],
+  "Get-OctoNgTestCalls": [
+   "directory",
+   "rerun",
+   "rerunFiles"
   ],
   "Get-OctoNonInteractiveSshCommand": [
    "connectTimeoutSeconds",
@@ -986,9 +1022,26 @@
    "Json",
    "LockPath"
   ],
+  "Get-OctoTestLockEndCommand": [
+   "owner"
+  ],
+  "Get-OctoTestLockHolderMaxHold": [
+   "fallback",
+   "owner"
+  ],
+  "Get-OctoTestLockMaxHoldSeconds": [
+   "value"
+  ],
   "Get-OctoTestLockPath": [],
+  "Get-OctoTestLockQueuePath": [
+   "path"
+  ],
   "Get-OctoTestLockState": [
-   "LockPath"
+   "LockPath",
+   "TicketStaleSeconds"
+  ],
+  "Get-OctoTestLockTickets": [
+   "queuePath"
   ],
   "Get-OctoTestLogErrors": [
    "logFile"
@@ -1397,7 +1450,8 @@
    "configuration",
    "entry",
    "Json",
-   "msbuildProperties"
+   "msbuildProperties",
+   "outputLogRoot"
   ],
   "Invoke-OctoBuildRangeRepoStep": [
    "requestFile"
@@ -1477,6 +1531,11 @@
    "dryRun",
    "environmentPath"
   ],
+  "Invoke-OctoFrontendCheck": [
+   "directory",
+   "logFile",
+   "script"
+  ],
   "Invoke-OctoFrontendTest": [
    "arguments",
    "directory",
@@ -1503,6 +1562,7 @@
   ],
   "Invoke-OctoNpmWorkspaceBuild": [
    "configuration",
+   "logFile",
    "workspace"
   ],
   "Invoke-OctoPackageCacheSeed": [
@@ -1556,6 +1616,7 @@
    "includePassed",
    "includeSlow",
    "Json",
+   "lockMaxHoldSeconds",
    "lockPath",
    "lockPollMilliseconds",
    "lockTimeoutSeconds",
@@ -1659,6 +1720,10 @@
    "Command",
    "Path"
   ],
+  "New-OctoBuildOutputLog": [
+   "repo",
+   "root"
+  ],
   "New-OctoEnvironment": [
    "addAffected",
    "base",
@@ -1684,6 +1749,10 @@
    "name",
    "projects",
    "solutionPath"
+  ],
+  "New-OctoTestLockTicket": [
+   "queuePath",
+   "record"
   ],
   "New-RootCertificate": [
    "CertificateName",
@@ -1742,6 +1811,10 @@
   ],
   "Read-OctoEnvironmentManifest": [
    "env"
+  ],
+  "Read-OctoFrontendCheckLog": [
+   "directory",
+   "logFile"
   ],
   "Read-OctoJUnitFile": [
    "path"
@@ -2062,6 +2135,11 @@
   ],
   "Set-OctoTenantDatabasePrefixEnvironment": [
    "TenantDatabasePrefix"
+  ],
+  "Set-OctoUniqueWorkspaceNames": [
+   "entries",
+   "property",
+   "root"
   ],
   "Set-WSLConfig": [],
   "Split-FlowSequence": [
@@ -2425,6 +2503,9 @@
   "Test-OctoForeignCheckoutAtRisk": [
    "checkout"
   ],
+  "Test-OctoFrontendCheckProject": [
+   "project"
+  ],
   "Test-OctoFrontendTestProject": [
    "project"
   ],
@@ -2501,6 +2582,10 @@
   "Test-OctoTestLockOwnerAlive": [
    "owner",
    "path"
+  ],
+  "Test-OctoTestLockTicketAlive": [
+   "staleSeconds",
+   "ticket"
   ],
   "Test-OctoTestPackageSet": [
    "outputType",
@@ -2618,6 +2703,10 @@
    "NonInteractive",
    "SkipSnapshot"
   ],
+  "Update-OctoTestLockTicket": [
+   "id",
+   "path"
+  ],
   "Update-OpeningSentence": [
    "Content",
    "Repo"
@@ -2677,6 +2766,10 @@
    "Data",
    "EventName",
    "Path"
+  ],
+  "Write-OctoBuildOutput": [
+   "InputObject",
+   "logFile"
   ],
   "Write-OctoBuildRangePlan": [
    "branchRootPath",
@@ -2778,7 +2871,7 @@
  "excludeRepos": [
   "octo-mesh-deployment"
  ],
- "generated": "2026-12-11",
+ "generated": "2026-12-14",
  "nodes": {
   "AggregateConsumptionRecord": [
    1
@@ -4716,6 +4809,14 @@
     "-j",
     "-tid"
    ],
+   "SetAgentHostTranscriptPublishing": [
+    "--off",
+    "--on",
+    "--workstation",
+    "-off",
+    "-on",
+    "-w"
+   ],
    "SetAiSpendCap": [
     "--capMonthlyEur",
     "--keySource",
@@ -4763,14 +4864,14 @@
     "-m"
    ],
    "SetKnowledgePageStatus": [
+    "--expectedVersion",
     "--note",
     "--slug",
     "--status",
-    "--tenantId",
+    "-ev",
     "-n",
     "-s",
-    "-st",
-    "-tid"
+    "-st"
    ],
    "SetPipelineDebug": [
     "--enabled",
@@ -5189,6 +5290,7 @@
     "16529dda6856439a",
     "1800a1204619602d",
     "1b5d8e7473859b91",
+    "1f569376f4c7ec06",
     "2161989d2ff7297b",
     "22b37939e394aa32",
     "2a6ab9cb4754ff0f",
@@ -5302,7 +5404,8 @@
    "agentsMd": false,
    "claudeMd": true,
    "docHashes": [
-    "8e4f14f9ad04fc37"
+    "8e4f14f9ad04fc37",
+    "8f4578ef28b9cfe4"
    ]
   },
   "octo-claude-skills": {
