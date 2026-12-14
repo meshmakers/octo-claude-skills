@@ -167,6 +167,31 @@ The core workflow. Paths are relative to the `octo-mcp-service` repository root.
 6. **Write tests** in `tests/McpServices.Tests/Tools/<Domain>ToolsTests.cs` — see Test Conventions below. Mandatory: happy path, unauthenticated, missing/invalid args, and (if destructive) confirm-required.
 7. **`dotnet build src/McpServices/McpServices.csproj -c DebugL`** then **`dotnet test Octo.McpServices.sln -c DebugL`** — all green before commit.
 8. **Update `README.md`** Available Tools section only if you added a new tool *category*.
+9. **Keep the tool name short.** Unique, `^[a-zA-Z0-9_-]+$`, at most **37 characters**, so a client prefix such as
+   `mcp__octomesh-prod1-aidev__` (27) stays within the 64-character limit some clients enforce.
+   `tests/McpServices.Tests/Tools/ToolNameRulesTests.cs` checks every registered tool; names that were longer before
+   the rule are listed there as an exception list (`KnownOverLongNames`, today only
+   `add_active_directory_identity_provider`) and are not renamed, because a rename breaks clients and agent
+   definitions. A new tool over 37 characters fails the test.
+
+## Server Name and Agent Tool Lists
+
+How Claude Code agents reach this server (AB#11110):
+
+- **One fixed server name.** The `octo-claude-pm` plugin ships the knowledge server itself under the name
+  `octomesh-knowledge`, so its agents address the tools as
+  `mcp__plugin_octo-claude-pm_octomesh-knowledge__<tool>`, whatever name a developer gave a personal registration.
+  Sign in once with `/mcp` (entry `plugin:octo-claude-pm:octomesh-knowledge`).
+- **Explicit names, no wildcard.** An agent's `tools:` list filters MCP tools, but Claude Code still injects the
+  instructions of every connected server. Agents that should use the knowledge pages list exactly
+  `mcp__plugin_octo-claude-pm_octomesh-knowledge__knowledge_search` and `__knowledge_get`; never
+  `mcp__plugin_octo-claude-pm_octomesh-knowledge__*`, which would also hand over the administration tools.
+- **Short names for agent tools.** With the 47-character plugin prefix, a tool an agent definition names keeps to
+  17 characters (`ToolNameRulesTests.AgentKnowledgeTools_FitThePluginServerPrefix`).
+- **Missing tools.** The knowledge-first server instructions end with `KnowledgeFirst.ToolsUnavailableText`: a session
+  without `knowledge_search` in its tool list says once that the knowledge tools are not available and does not call
+  the server broken.
+- Which agents get the two tools is decided in `octo-claude-pm` (if installed, its `agent-operating-rules` apply).
 
 ## Mandatory Test Conventions
 

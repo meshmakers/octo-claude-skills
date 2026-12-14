@@ -2,6 +2,12 @@
 
 All notable changes to the octo-claude-skills plugin. Format loosely follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased]
+
+### Changed
+
+- **`octo-mcp`** — tool names and agent tool lists (AB#11110): step 9 of the tool checklist (unique, `^[a-zA-Z0-9_-]+$`, at most 37 characters; the exception list `KnownOverLongNames` in `ToolNameRulesTests.cs`, today only `add_active_directory_identity_provider`, not renamed) and a section *Server Name and Agent Tool Lists*: `octo-claude-pm` ships the knowledge server as `octomesh-knowledge`, agents list `knowledge_search` and `knowledge_get` by name with no wildcard, agent-named tools keep to 17 characters under the 47-character plugin prefix, and the server instructions' fallback when the tools are missing.
+
 ## [0.28.31] — 2026-12-11
 
 ### Added
