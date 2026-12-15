@@ -223,7 +223,7 @@ def phase_3_import_ck_model(tenant_id):
     # Verify via GraphQL that E2ETest model was imported
     context = load_context()
     query = """
-    query($first: Int, $after: String) {
+    query($first: Int!, $after: String) {
       constructionKit {
         models(first: $first, after: $after) {
           pageInfo { hasNextPage endCursor }

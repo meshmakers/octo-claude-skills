@@ -28,7 +28,7 @@ from _octo_common import (load_context, graphql_query, collect_connection, fetch
 # ---------------------------------------------------------------------------
 
 Q_MODELS = """
-query($first: Int, $after: String) {
+query($first: Int!, $after: String) {
     constructionKit {
         models(first: $first, after: $after) {
             pageInfo { hasNextPage endCursor }
@@ -45,7 +45,7 @@ query($first: Int, $after: String) {
 }"""
 
 Q_TYPES = """
-query($first: Int, $after: String) {
+query($first: Int!, $after: String) {
     constructionKit {
         types(first: $first, after: $after) {
             totalCount
@@ -101,7 +101,7 @@ query($ckId: String!) {
 }"""
 
 Q_ENUMS = """
-query($first: Int, $after: String) {
+query($first: Int!, $after: String) {
     constructionKit {
         enums(first: $first, after: $after) {
             totalCount
@@ -120,7 +120,7 @@ query($first: Int, $after: String) {
 }"""
 
 Q_SEARCH_TYPES = """
-query($first: Int, $after: String) {
+query($first: Int!, $after: String) {
     constructionKit {
         types(first: $first, after: $after) {
             pageInfo { hasNextPage endCursor }
@@ -136,7 +136,7 @@ query($first: Int, $after: String) {
 }"""
 
 Q_SEARCH_ENUMS = """
-query($first: Int, $after: String) {
+query($first: Int!, $after: String) {
     constructionKit {
         enums(first: $first, after: $after) {
             pageInfo { hasNextPage endCursor }

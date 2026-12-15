@@ -39,7 +39,7 @@ FILTER_OPERATORS = [
 # ---------------------------------------------------------------------------
 
 Q_LIST_COMPACT = """
-query($ckId: String!, $first: Int, $after: String, $sortOrder: [Sort]) {
+query($ckId: String!, $first: Int!, $after: String, $sortOrder: [Sort]) {
   runtime {
     runtimeEntities(ckId: $ckId, first: $first, after: $after, sortOrder: $sortOrder) {
       totalCount
@@ -50,7 +50,7 @@ query($ckId: String!, $first: Int, $after: String, $sortOrder: [Sort]) {
 }"""
 
 Q_LIST = """
-query($ckId: String!, $first: Int, $after: String, $sortOrder: [Sort]) {
+query($ckId: String!, $first: Int!, $after: String, $sortOrder: [Sort]) {
   runtime {
     runtimeEntities(ckId: $ckId, first: $first, after: $after, sortOrder: $sortOrder) {
       totalCount
@@ -64,7 +64,7 @@ query($ckId: String!, $first: Int, $after: String, $sortOrder: [Sort]) {
 }"""
 
 Q_GET = """
-query($ckId: String!, $rtId: OctoObjectId!, $assocFirst: Int, $assocAfter: String) {
+query($ckId: String!, $rtId: OctoObjectId!, $assocFirst: Int!, $assocAfter: String) {
   runtime {
     runtimeEntities(ckId: $ckId, rtId: $rtId, first: 1) {
       edges { node {
@@ -88,7 +88,7 @@ query($ckId: String!) {
 }"""
 
 Q_SEARCH = """
-query($ckId: String!, $first: Int, $after: String, $sortOrder: [Sort], $fieldFilter: [FieldFilter]) {
+query($ckId: String!, $first: Int!, $after: String, $sortOrder: [Sort], $fieldFilter: [FieldFilter]) {
   runtime {
     runtimeEntities(ckId: $ckId, first: $first, after: $after, sortOrder: $sortOrder, fieldFilter: $fieldFilter) {
       totalCount
@@ -102,7 +102,7 @@ query($ckId: String!, $first: Int, $after: String, $sortOrder: [Sort], $fieldFil
 }"""
 
 Q_FILTER = """
-query($ckId: String!, $first: Int, $after: String, $sortOrder: [Sort], $fieldFilter: [FieldFilter]) {
+query($ckId: String!, $first: Int!, $after: String, $sortOrder: [Sort], $fieldFilter: [FieldFilter]) {
   runtime {
     runtimeEntities(ckId: $ckId, first: $first, after: $after, sortOrder: $sortOrder, fieldFilter: $fieldFilter) {
       totalCount
@@ -116,7 +116,7 @@ query($ckId: String!, $first: Int, $after: String, $sortOrder: [Sort], $fieldFil
 }"""
 
 Q_QUERY = """
-query($ckId: String!, $columnPaths: [String!]!, $first: Int, $after: String, $sortOrder: [Sort], $fieldFilter: [FieldFilter]) {
+query($ckId: String!, $columnPaths: [String!]!, $first: Int!, $after: String, $sortOrder: [Sort], $fieldFilter: [FieldFilter]) {
   runtime {
     transientQuery {
       simple(ckId: $ckId, columnPaths: $columnPaths, first: 1, sortOrder: $sortOrder, fieldFilter: $fieldFilter) {

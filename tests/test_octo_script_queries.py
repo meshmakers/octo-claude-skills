@@ -6,8 +6,9 @@ page size (1000 by default), also nested inside an entity. These tests keep ever
 the scripts send bounded:
 
 - every connection in every GraphQL string of the scripts carries `first`, a literal
-  between 1 and 1000 or a variable (a connection is a field whose selection holds
-  items, edges, nodes, totalCount, pageInfo, aggregation or fieldAggregations);
+  between 1 and 1000 or a variable declared non-null (`Int!`, so a call that leaves it out
+  fails validation instead of sending `first: null`); a connection is a field whose selection
+  holds items, edges, nodes, totalCount, pageInfo, aggregation or fieldAggregations;
 - the shared pager `fetch_pages` never asks for more than 1000 items per request and
   follows `after` until the limit or the last page;
 - `--first` accepts only whole numbers of at least 1.
@@ -59,6 +60,7 @@ class _Parser:
         self.tokens = _tokenize(text)
         self.i = 0
         self.fields = []  # (path, arguments dict name -> raw token value, child field names)
+        self.variables = {}  # variable name -> True when declared non-null at the top level
 
     def peek(self):
         return self.tokens[self.i] if self.i < len(self.tokens) else (None, None)
@@ -79,7 +81,7 @@ class _Parser:
                 self.take()
                 while self.peek()[1] not in ("{", None):
                     if self.peek()[1] == "(":
-                        self.skip_group("(", ")")
+                        self.variable_definitions()
                     else:
                         self.take()
                 self.selection_set(())
@@ -97,6 +99,24 @@ class _Parser:
                 depth -= 1
                 if depth == 0:
                     return
+
+    def variable_definitions(self):
+        """`($a: T, $b: [U!]!)`: record per variable whether its type ends with a top-level `!`."""
+        self.take("(")
+        while self.peek()[1] != ")":
+            self.take("$")
+            _, name = self.take()
+            self.take(":")
+            depth, last = 0, None
+            while not (depth == 0 and self.peek()[1] in ("$", ")", "=")):
+                _, value = self.take()
+                depth += {"[": 1, "]": -1}.get(value, 0)
+                last = value
+            if self.peek()[1] == "=":  # default value
+                self.take()
+                self.value()
+            self.variables[name] = last == "!"
+        self.take(")")
 
     def arguments(self):
         args = {}
@@ -154,7 +174,8 @@ class _Parser:
 def unbounded_connections(query_text):
     """Connections of `query_text` without a valid `first`: a list of (field path, reason)."""
     problems = []
-    for path, args, children in _Parser(query_text).parse():
+    parser = _Parser(query_text)
+    for path, args, children in parser.parse():
         if not CONNECTION_MARKERS.intersection(children):
             continue
         where = ".".join(path)
@@ -165,7 +186,10 @@ def unbounded_connections(query_text):
             number = float(first[1])
             if number != int(number) or not 1 <= number <= MAX_PAGE_SIZE:
                 problems.append((where, f"first {first[1]} outside 1..{MAX_PAGE_SIZE}"))
-        elif first[0] not in ("var",):
+        elif first[0] == "var":
+            if not parser.variables.get(first[1], False):
+                problems.append((where, f"first ${first[1]} is not declared non-null"))
+        else:
             problems.append((where, f"first is not a number or a variable ({first[1]!r})"))
     return problems
 
@@ -243,8 +267,16 @@ class CheckerTest(unittest.TestCase):
         q = '{ constructionKit { types(first: %d) { edges { node { description } } } } }'
         self.assertEqual(unbounded_connections(q), [("constructionKit.types", "first is not a number or a variable ('%d')")])
 
+    def test_nullable_variable_is_not_a_bound(self):
+        q = 'query($first: Int, $after: String) { runtime { runtimeEntities(ckId: "A/B", first: $first) { items { rtId } } } }'
+        self.assertEqual(unbounded_connections(q), [("runtime.runtimeEntities", "first $first is not declared non-null")])
+
+    def test_undeclared_variable_is_not_a_bound(self):
+        q = '{ runtime { runtimeEntities(ckId: "A/B", first: $first) { items { rtId } } } }'
+        self.assertEqual(unbounded_connections(q), [("runtime.runtimeEntities", "first $first is not declared non-null")])
+
     def test_bounded_query_passes(self):
-        q = '''query($first: Int, $after: String) { runtime {
+        q = '''query($first: Int!, $after: String, $cols: [String!]) { runtime {
             runtimeEntities(ckId: "A/B", first: $first, after: $after) {
               pageInfo { hasNextPage endCursor }
               items { attributes(first: 1000) { items { value } } }
