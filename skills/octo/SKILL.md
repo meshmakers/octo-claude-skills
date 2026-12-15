@@ -485,6 +485,8 @@ Progressive drill-down when the user asks about the data model (expand `<RUN>` t
 
 ### Querying and deleting runtime entities via GraphQL
 
+**Bound every runtime query**: a query that selects `items`/`edges`/`nodes`, or an `aggregation`/`fieldAggregations` of an entity connection, sets `first` (at most the deployment's page size) and pages with `after`; to count, select only `totalCount`. Otherwise the asset repository logs it or refuses it with `ASSET1007` (mode `Enforce`). `rt_explorer.py` always sends `first` (default 50); the MCP entity query tools page themselves (`limit`/`take`). Limits, modes and error reasons: [Query Limits](https://docs.meshmakers.cloud/docs/technologyGuide/dataAccess/runtime/queryLimits) — point there, do not copy the limits.
+
 `octo-cli -c GraphQl -tid <tenant> -q '<query>'` (also `-f`, `-si`, `-vars`, `-on`) runs any query or mutation with the token for that tenant; the answer is clean JSON on standard output. Flags, exit codes and the multi-tenant sweep example: [GraphQl](references/command-reference.md#graphql) and `references/tenant-tokens.md`. Deleting entities is a **mutating** call, confirm first: `-q 'mutation { runtime { runtimeEntities { delete(entities: [{rtId: "<RTID>", ckTypeId: "<UnversionedCkTypeId>"}]) } } }'` (unversioned CK type IDs such as `Industry.Manufacturing/Shift`; several objects in the array delete several entities; success is `"delete":true`). Never use curl with a token from a context file.
 
 ### Schema Evolution Handling

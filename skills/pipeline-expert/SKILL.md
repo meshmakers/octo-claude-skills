@@ -172,10 +172,10 @@ This is an operational overview of the **most-used** nodes. The full property ta
 | Node | Purpose |
 |------|---------|
 | `SetPrimitiveValue@1` / `SetArrayOfPrimitiveValues@1` / `WriteJson@1` | Inject static/dynamic value, value array, or raw JSON (SDK) |
-| `GetRtEntitiesByType@1` / `GetRtEntitiesById@1` / `GetRtEntitiesByWellKnownName@1` | Query entities by CK type (or, with `ckInterfaceId`, by CK interface: all implementing types, `take` required) / by ID / by well-known name (enriches with IDs); `targetTenant` / `targetTenants` read a Parent, Sibling or Child tenant (see below) |
+| `GetRtEntitiesByType@1` / `GetRtEntitiesById@1` / `GetRtEntitiesByWellKnownName@1` | Query entities by CK type (or, with `ckInterfaceId`, by CK interface: all implementing types, `take` required) / by ID / by well-known name (enriches with IDs); `targetTenant` / `targetTenants` read a Parent, Sibling or Child tenant (see below); by type always with `take` and `skip` (limits: [Query Limits](https://docs.meshmakers.cloud/docs/technologyGuide/dataAccess/runtime/queryLimits#pipeline-reads)) |
 | `GetOrCreateRtEntitiesByType@1` | Find by field filters or generate a new ID |
 | `GetAssociationTargets@1` | Traverse associations |
-| `GetQueryById@1` | Execute a saved query (simple/aggregation/grouping queries; cache disabled — always fresh) |
+| `GetQueryById@1` | Execute a saved query (simple/aggregation/grouping queries; cache disabled — always fresh); with `take` and `skip`, a read without `take` can be refused (`RUNTIME_READ_UNBOUNDED`) |
 | `GetPipelineConfigByWellKnownName@1` (SDK) / `GetPipelineConfigByCkTypeId@1` (Mesh) | Load global config by name / by CK type |
 | `GetNotificationTemplate@1` | Load notification template (subject + body) |
 | `RevealSecret@1` (Mesh) | Plaintext of a `Secret` attribute into the data context (masked in logs/debug); refused for the platform-only `System.Communication/SecretDefault` |

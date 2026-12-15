@@ -2,6 +2,12 @@
 
 All notable changes to the octo-claude-skills plugin. Format loosely follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased]
+
+### Changed
+
+- **`octo`, `pipeline-expert`** — bounded queries (AB#10747, Feature AB#8793): `octo` `SKILL.md` says every runtime query sets `first` (or selects only `totalCount`), also for `aggregation`/`fieldAggregations` of an entity connection, and points to the public *Query Limits* page instead of copying limits. `pipeline-expert` `SKILL.md` asks for `take` and `skip` on `GetRtEntitiesByType@1`/`GetQueryById@1` and points to the same page; the examples in `references/node-reference-mesh.md` (cross-tenant reads) and `references/pipeline-examples.md` (`GetQueryById@1`, `GetRtEntitiesByType@1` with `IN` filters) set `take`.
+
 ## [0.28.31] — 2026-12-11
 
 ### Added
