@@ -418,7 +418,7 @@ So `<RUN> ck_explorer.py models` means run the full wrapper command with `ck_exp
 | `preflight <fullName>` | Pre-flight for pipeline authoring (attrs + mandatory assocs) | `<RUN> ck_explorer.py preflight Industry.Basic-2.1.0/Machine-1` |
 | `preflight <fullName> --for-import` | Generate ImportRt YAML template with full CK attribute IDs | `<RUN> ck_explorer.py preflight System.Communication/Pipeline --for-import` |
 
-Flags: `--json` (raw JSON), `--first N` (pagination), `--tenant <id>` (override tenant), `--insecure` (skip SSL verify for localhost self-signed certs), `--for-import` (preflight only).
+Flags: `--json` (raw JSON), `--first N` (number of results, at least 1; read in pages of at most 1000), `--tenant <id>` (override tenant), `--insecure` (skip SSL verify for localhost self-signed certs), `--for-import` (preflight only).
 
 #### `gql_introspect.py` and `pipeline_validate.py`
 
@@ -440,7 +440,7 @@ Browse, search, and inspect runtime entities (instances of CK types).
 | `query <ckId> --columns c1,c2` | Transient query with specific columns | `<RUN> rt_explorer.py query Industry.Basic/Machine --columns name,machineState` |
 | `filter <ckId> <attr> <op> <val>` | Filter by attribute value | `<RUN> rt_explorer.py filter Industry.Basic/Machine machineState EQUALS 2` |
 
-Flags: `--json` (raw JSON), `--first N` (pagination), `--tenant <id>` (override tenant), `--sort attr:asc|desc` (list/search/filter/query), `--insecure` (skip SSL verify).
+Flags: `--json` (raw JSON), `--first N` (number of results, at least 1; read in pages of at most 1000), `--tenant <id>` (override tenant), `--sort attr:asc|desc` (list/search/filter/query), `--insecure` (skip SSL verify).
 
 Filter operators: `EQUALS`, `NOT_EQUALS`, `LESS_THAN`, `LESS_EQUAL_THAN`, `GREATER_THAN`, `GREATER_EQUAL_THAN`, `IN`, `NOT_IN`, `LIKE`, `MATCH_REG_EX`, `ANY_EQ`, `ANY_LIKE`.
 
@@ -485,7 +485,7 @@ Progressive drill-down when the user asks about the data model (expand `<RUN>` t
 
 ### Querying and deleting runtime entities via GraphQL
 
-**Bound every runtime query**: a query that selects `items`/`edges`/`nodes`, or an `aggregation`/`fieldAggregations` of an entity connection, sets `first` (at most the deployment's page size) and pages with `after`; to count, select only `totalCount`. Otherwise the asset repository logs it or refuses it with `ASSET1007` (mode `Enforce`). `rt_explorer.py` always sends `first` (default 50); the MCP entity query tools page themselves (`limit`/`take`). Limits, modes and error reasons: [Query Limits](https://docs.meshmakers.cloud/docs/technologyGuide/dataAccess/runtime/queryLimits) — point there, do not copy the limits.
+**Bound every runtime query**: a query that selects `items`/`edges`/`nodes`, or an `aggregation`/`fieldAggregations` of an entity connection, sets `first` (at most the deployment's page size) and pages with `after`; to count, select only `totalCount`. Otherwise the asset repository logs it or refuses it with `ASSET1007` (mode `Enforce`). The explorer scripts (`rt_explorer.py`, `ck_explorer.py`) send `first` (at most 1000) on every connection, nested ones included (attributes, association records, query rows and cells), and read more with `after` (`--first` defaults to 50 entities or 200 CK types/enums; a larger value is read in pages); the MCP entity query tools page themselves (`limit`/`take`). Limits, modes and error reasons: [Query Limits](https://docs.meshmakers.cloud/docs/technologyGuide/dataAccess/runtime/queryLimits) — point there, do not copy the limits.
 
 `octo-cli -c GraphQl -tid <tenant> -q '<query>'` (also `-f`, `-si`, `-vars`, `-on`) runs any query or mutation with the token for that tenant; the answer is clean JSON on standard output. Flags, exit codes and the multi-tenant sweep example: [GraphQl](references/command-reference.md#graphql) and `references/tenant-tokens.md`. Deleting entities is a **mutating** call, confirm first: `-q 'mutation { runtime { runtimeEntities { delete(entities: [{rtId: "<RTID>", ckTypeId: "<UnversionedCkTypeId>"}]) } } }'` (unversioned CK type IDs such as `Industry.Manufacturing/Shift`; several objects in the array delete several entities; success is `"delete":true`). Never use curl with a token from a context file.
 

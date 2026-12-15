@@ -4,6 +4,10 @@ All notable changes to the octo-claude-skills plugin. Format loosely follows [Ke
 
 ## [Unreleased]
 
+### Fixed
+
+- **`octo`** — the explorer scripts send bounded queries (AB#11137, Feature AB#8793): every connection of every GraphQL query in `skills/octo/scripts/` carries `first` (at most 1000), nested connections included - the outbound association records of `rt_explorer.py get` (paged with `after`, so all of them are read), entity attributes, the rows (paged) and cells of `rt_explorer.py query`, the CK models, types and enums of `ck_explorer.py` (paged; `type`/`preflight` now find a type beyond the first 200 and load its detail by `ckId`) and the queries of `_verify_data_layer.py`. A shared pager `fetch_pages` in `_octo_common.py` reads more than 1000 items page by page; `--first` accepts only whole numbers of at least 1 and a value above 1000 is read in pages; a cut-off of a nested connection is printed as a warning. Under the asset repository's query guard in mode `Enforce` the scripts are no longer refused with `ASSET1007`. New test `tests/test_octo_script_queries.py` fails on any connection in a script query without `first` (or with a literal outside 1..1000) and tests the pager. The `octo` `SKILL.md` sentence on `first` now describes all connection levels.
+
 ### Changed
 
 - **`octo`, `pipeline-expert`** — bounded queries (AB#10747, Feature AB#8793): `octo` `SKILL.md` says every runtime query sets `first` (or selects only `totalCount`), also for `aggregation`/`fieldAggregations` of an entity connection, and points to the public *Query Limits* page instead of copying limits. `pipeline-expert` `SKILL.md` asks for `take` and `skip` on `GetRtEntitiesByType@1`/`GetQueryById@1` and points to the same page; the examples in `references/node-reference-mesh.md` (cross-tenant reads) and `references/pipeline-examples.md` (`GetQueryById@1`, `GetRtEntitiesByType@1` with `IN` filters) set `take`, as do the pipeline examples in `octo` `references/command-reference.md` (ImportRt) and `octo-app-builder` `references/http-api-pipelines.md` (lookup by `RtId`).

@@ -17,7 +17,7 @@ FIXTURES = os.path.join(SCRIPTS, "e2e_fixtures")
 RT_EXPLORER = os.path.join(SCRIPTS, "rt_explorer.py")
 
 sys.path.insert(0, SCRIPTS)
-from _octo_common import load_context, graphql_query, get_graphql_url, get_token
+from _octo_common import load_context, graphql_query, get_graphql_url, get_token, fetch_pages
 
 
 def get_context_info():
@@ -223,15 +223,15 @@ def phase_3_import_ck_model(tenant_id):
     # Verify via GraphQL that E2ETest model was imported
     context = load_context()
     query = """
-    query {
+    query($first: Int, $after: String) {
       constructionKit {
-        models {
+        models(first: $first, after: $after) {
+          pageInfo { hasNextPage endCursor }
           items { id { fullName } }
         }
       }
     }"""
-    data = graphql_query(context, query, tenant_override=tenant_id)
-    models = data.get("constructionKit", {}).get("models", {}).get("items", [])
+    models = fetch_pages(context, query, ["constructionKit", "models"], tenant_override=tenant_id)["nodes"]
     model_names = [m["id"]["fullName"] for m in models]
     assert_true(
         any("E2ETest" in n for n in model_names),
@@ -408,7 +408,7 @@ def phase_6_query_and_assert(tenant_id):
         runtimeEntities(ckId: $ckId, rtId: $rtId, first: 1) {
           edges { node {
             rtId
-            associations { definitions(direction: INBOUND) {
+            associations { definitions(direction: INBOUND, first: 1000) {
               items { ckAssociationRoleId targetRtId targetCkTypeId }
             } }
           } }
