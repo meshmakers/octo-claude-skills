@@ -1521,6 +1521,19 @@ octo-cli -c Restore -tid <tenantId> -db <database> -f <file> [-oldDb <oldDatabas
 | `-oldDb` | `oldDatabaseName` | Old database name (if different) | No |
 | `-w` | `wait` | Wait for restore job to complete | No |
 
+- Runs through the job API (`Restore-1` does not report failed archives, unchecked rollups and warnings yet). Its job status
+  read is deprecated: the command logs one warning naming `GET system/v1/jobs` (expected, no action needed).
+
+#### Job API and the asynchronous methods (bot service)
+The bot job API `system/v1/jobs` is deprecated. In the tenant of the context `Dump`, `ExportArchiveData` and
+`ImportArchiveData` run through the asynchronous methods `System.Bot/TenantRepository.Dump-1`, `ExportArchiveData-1` and
+`ImportArchiveData-1`: they print `<Kind> operation '<operationId>' accepted` and the progress, read no job status, and
+download from `<tenant>/v1/jobs/download`. `ImportArchiveData` without `-w` ends after the start (follow it with
+`GetOperation -id <operationId> -w`). Another tenant (`-tid <child>` from the parent's context) and a service without the
+method use the job API. A command that calls a deprecated job endpoint (`Restore`, `ImportCk`, `ImportRt`, `ExportRt*`,
+`RunFixupScripts`, `FixAll`, `ImportFromCatalog`, `ReprotectSecrets`, `RestoreSecretSweepDump`) logs one warning per
+endpoint; the command still works.
+
 #### RunFixupScripts
 Runs fixup scripts for current tenant. To wait for the job to complete, use `-w`.
 ```
