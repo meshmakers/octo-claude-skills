@@ -550,6 +550,7 @@ transformations:
   - type: GetQueryById@1
     queryRtId: "683177dcb90d979b8ae558a1"
     targetPath: $.documents
+    take: 1000                       # bounded read; the rtId filter below narrows it further
     fieldFilters:
       - attributePath: billingDocumentState
         operator: Equals
@@ -562,6 +563,7 @@ transformations:
   - type: GetQueryById@1
     queryRtId: "693996d37a64d9a8f73b3832"
     targetPath: $.meteringPoints
+    take: 1000                       # bounded read
     fieldFilters:
       - attributePath: parent.facility->customer.company->rtId
         operator: In
@@ -761,6 +763,7 @@ transformations:
       - type: GetRtEntitiesByType@1
         ckTypeId: EnergyCommunity/Producer
         targetPath: $.Producer
+        take: 1000                   # bounded read; page with skip if more producers can match
         fieldFilters:
           - attributePath: MeteringPointNumber
             operator: IN

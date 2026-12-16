@@ -1111,6 +1111,7 @@ entities:
           transformations:
             - type: GetRtEntitiesByType@1
               ckTypeId: SomeModel/SomeType
+              take: 1000                  # bounded read; next page with skip
               targetPath: $.items
 ```
 

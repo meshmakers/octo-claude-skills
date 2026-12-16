@@ -16,7 +16,8 @@ import sys
 import os
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from _octo_common import load_context, graphql_query, collect_connection
+from _octo_common import (load_context, graphql_query, collect_connection, fetch_pages,
+                          positive_int, warn_truncated)
 
 
 # ---------------------------------------------------------------------------
@@ -38,7 +39,7 @@ FILTER_OPERATORS = [
 # ---------------------------------------------------------------------------
 
 Q_LIST_COMPACT = """
-query($ckId: String!, $first: Int, $after: String, $sortOrder: [Sort]) {
+query($ckId: String!, $first: Int!, $after: String, $sortOrder: [Sort]) {
   runtime {
     runtimeEntities(ckId: $ckId, first: $first, after: $after, sortOrder: $sortOrder) {
       totalCount
@@ -49,27 +50,29 @@ query($ckId: String!, $first: Int, $after: String, $sortOrder: [Sort]) {
 }"""
 
 Q_LIST = """
-query($ckId: String!, $first: Int, $after: String, $sortOrder: [Sort]) {
+query($ckId: String!, $first: Int!, $after: String, $sortOrder: [Sort]) {
   runtime {
     runtimeEntities(ckId: $ckId, first: $first, after: $after, sortOrder: $sortOrder) {
       totalCount
       pageInfo { hasNextPage endCursor }
       edges { node {
         rtId ckTypeId rtWellKnownName
-        attributes { items { attributeName value } }
+        attributes(first: 1000) { pageInfo { hasNextPage } items { attributeName value } }
       } }
     }
   }
 }"""
 
 Q_GET = """
-query($ckId: String!, $rtId: OctoObjectId!) {
+query($ckId: String!, $rtId: OctoObjectId!, $assocFirst: Int!, $assocAfter: String) {
   runtime {
     runtimeEntities(ckId: $ckId, rtId: $rtId, first: 1) {
       edges { node {
         rtId ckTypeId rtWellKnownName rtCreationDateTime rtChangedDateTime rtVersion
-        attributes { items { attributeName value } }
-        associations { definitions(direction: OUTBOUND) {
+        attributes(first: 1000) { pageInfo { hasNextPage } items { attributeName value } }
+        associations { definitions(direction: OUTBOUND, first: $assocFirst, after: $assocAfter) {
+          totalCount
+          pageInfo { hasNextPage endCursor }
           items { ckAssociationRoleId targetRtId targetCkTypeId }
         } }
       } }
@@ -80,47 +83,51 @@ query($ckId: String!, $rtId: OctoObjectId!) {
 Q_COUNT = """
 query($ckId: String!) {
   runtime {
-    runtimeEntities(ckId: $ckId) { totalCount }
+    runtimeEntities(ckId: $ckId, first: 1) { totalCount }
   }
 }"""
 
 Q_SEARCH = """
-query($ckId: String!, $first: Int, $after: String, $sortOrder: [Sort], $fieldFilter: [FieldFilter]) {
+query($ckId: String!, $first: Int!, $after: String, $sortOrder: [Sort], $fieldFilter: [FieldFilter]) {
   runtime {
     runtimeEntities(ckId: $ckId, first: $first, after: $after, sortOrder: $sortOrder, fieldFilter: $fieldFilter) {
       totalCount
       pageInfo { hasNextPage endCursor }
       edges { node {
         rtId ckTypeId rtWellKnownName
-        attributes { items { attributeName value } }
+        attributes(first: 1000) { pageInfo { hasNextPage } items { attributeName value } }
       } }
     }
   }
 }"""
 
 Q_FILTER = """
-query($ckId: String!, $first: Int, $after: String, $sortOrder: [Sort], $fieldFilter: [FieldFilter]) {
+query($ckId: String!, $first: Int!, $after: String, $sortOrder: [Sort], $fieldFilter: [FieldFilter]) {
   runtime {
     runtimeEntities(ckId: $ckId, first: $first, after: $after, sortOrder: $sortOrder, fieldFilter: $fieldFilter) {
       totalCount
       pageInfo { hasNextPage endCursor }
       edges { node {
         rtId ckTypeId rtWellKnownName
-        attributes { items { attributeName value } }
+        attributes(first: 1000) { pageInfo { hasNextPage } items { attributeName value } }
       } }
     }
   }
 }"""
 
 Q_QUERY = """
-query($ckId: String!, $columnPaths: [String!]!, $first: Int, $sortOrder: [Sort], $fieldFilter: [FieldFilter]) {
+query($ckId: String!, $columnPaths: [String!]!, $first: Int!, $after: String, $sortOrder: [Sort], $fieldFilter: [FieldFilter]) {
   runtime {
     transientQuery {
-      simple(ckId: $ckId, columnPaths: $columnPaths, first: $first, sortOrder: $sortOrder, fieldFilter: $fieldFilter) {
+      simple(ckId: $ckId, columnPaths: $columnPaths, first: 1, sortOrder: $sortOrder, fieldFilter: $fieldFilter) {
         totalCount
         items {
           columns { attributePath attributeValueType }
-          rows(first: $first) { items { cells { items { attributePath value } } } }
+          rows(first: $first, after: $after) {
+            totalCount
+            pageInfo { hasNextPage endCursor }
+            items { cells(first: 1000) { pageInfo { hasNextPage } items { attributePath value } } }
+          }
         }
       }
     }
@@ -193,20 +200,30 @@ def _build_field_filter(attribute, operator, value):
 # Subcommands
 # ---------------------------------------------------------------------------
 
-def cmd_list(context, args):
-    query = Q_LIST if args.attrs else Q_LIST_COMPACT
-    variables = {"ckId": args.ckId, "first": args.first or 50}
+def _fetch_entities(context, args, query, variables, action):
+    """Page the runtimeEntities connection up to --first entities (default 50).
+
+    Each request asks for at most 1000 entities; a larger --first is read in pages.
+    Exits with an error when the server returns no connection (abstract or unknown type).
+    """
+    limit = args.first or 50
     sort = _parse_sort(args.sort)
     if sort:
         variables["sortOrder"] = sort
-
-    data = graphql_query(context, query, variables=variables, tenant_override=args.tenant, verify_ssl=not args.insecure)
-    conn = data.get("runtime", {}).get("runtimeEntities")
-    if conn is None:
-        print(f"Error: could not query instances of '{args.ckId}' (type may be abstract or invalid).", file=sys.stderr)
+    result = fetch_pages(context, query, ["runtime", "runtimeEntities"], variables=variables, limit=limit,
+                         tenant_override=args.tenant, verify_ssl=not args.insecure)
+    if result["connection"] is None:
+        print(f"Error: could not {action} '{args.ckId}' (type may be abstract or invalid).", file=sys.stderr)
         sys.exit(1)
-    total = conn.get("totalCount", "?")
-    entities = collect_connection(conn)
+    for entity in result["nodes"]:
+        warn_truncated(entity.get("attributes"), f"attributes of {entity.get('rtId', '?')}")
+    total = result["totalCount"] if result["totalCount"] is not None else "?"
+    return total, result["nodes"], result["hasNextPage"]
+
+
+def cmd_list(context, args):
+    query = Q_LIST if args.attrs else Q_LIST_COMPACT
+    total, entities, has_more = _fetch_entities(context, args, query, {"ckId": args.ckId}, "query instances of")
 
     if args.json:
         print(json.dumps({"totalCount": total, "entities": entities}, indent=2))
@@ -232,17 +249,22 @@ def cmd_list(context, args):
         else:
             print(f"  {rtId}  {name}")
 
-    page = conn.get("pageInfo", {})
-    if page.get("hasNextPage"):
+    if has_more:
         print()
         print(f"  ... more results available (use --first {(args.first or 50) * 2} to see more)")
 
 
 def cmd_get(context, args):
     variables = {"ckId": args.ckId, "rtId": args.rtId}
+    path = ["runtime", "runtimeEntities", "edges", 0, "node", "associations", "definitions"]
 
-    data = graphql_query(context, Q_GET, variables=variables, tenant_override=args.tenant, verify_ssl=not args.insecure)
-    conn = data.get("runtime", {}).get("runtimeEntities")
+    # The entity is a key lookup (rtId, first: 1); its outbound association records are paged
+    # with assocFirst/assocAfter, so an entity with more than 1000 associations is read completely.
+    result = fetch_pages(context, Q_GET, path, variables=variables, limit=None,
+                         tenant_override=args.tenant, verify_ssl=not args.insecure,
+                         first_var="assocFirst", after_var="assocAfter")
+    data = result["firstPage"] or {}
+    conn = (data.get("runtime") or {}).get("runtimeEntities")
     if conn is None:
         print(f"Error: could not query '{args.ckId}' (type may be abstract or invalid).", file=sys.stderr)
         sys.exit(1)
@@ -251,6 +273,11 @@ def cmd_get(context, args):
     if not entities:
         print(f"Entity not found: ckId={args.ckId} rtId={args.rtId}", file=sys.stderr)
         sys.exit(1)
+
+    associations = entities[0].get("associations") or {}
+    associations["definitions"] = {"totalCount": result["totalCount"], "items": result["nodes"]}
+    entities[0]["associations"] = associations
+    warn_truncated(entities[0].get("attributes"), "attributes")
 
     entity = entities[0]
 
@@ -308,22 +335,8 @@ def cmd_count(context, args):
 def cmd_search(context, args):
     attr = args.attr or "name"
     field_filter = _build_field_filter(attr, "LIKE", args.term)
-    variables = {
-        "ckId": args.ckId,
-        "first": args.first or 50,
-        "fieldFilter": field_filter,
-    }
-    sort = _parse_sort(args.sort)
-    if sort:
-        variables["sortOrder"] = sort
-
-    data = graphql_query(context, Q_SEARCH, variables=variables, tenant_override=args.tenant, verify_ssl=not args.insecure)
-    conn = data.get("runtime", {}).get("runtimeEntities")
-    if conn is None:
-        print(f"Error: could not search '{args.ckId}' (type may be abstract or invalid).", file=sys.stderr)
-        sys.exit(1)
-    total = conn.get("totalCount", "?")
-    entities = collect_connection(conn)
+    variables = {"ckId": args.ckId, "fieldFilter": field_filter}
+    total, entities, _ = _fetch_entities(context, args, Q_SEARCH, variables, "search")
 
     if args.json:
         print(json.dumps({"totalCount": total, "entities": entities}, indent=2))
@@ -347,19 +360,23 @@ def cmd_search(context, args):
 
 def cmd_query(context, args):
     columns = [c.strip() for c in args.columns.split(",")]
-    variables = {
-        "ckId": args.ckId,
-        "columnPaths": columns,
-        "first": args.first or 50,
-    }
+    variables = {"ckId": args.ckId, "columnPaths": columns}
     sort = _parse_sort(args.sort)
     if sort:
         variables["sortOrder"] = sort
 
-    data = graphql_query(context, Q_QUERY, variables=variables, tenant_override=args.tenant, verify_ssl=not args.insecure)
-    result = data["runtime"]["transientQuery"]["simple"]
+    # The query result has one item; its rows are paged (at most 1000 per request) up to --first.
+    rows_path = ["runtime", "transientQuery", "simple", "items", 0, "rows"]
+    paged = fetch_pages(context, Q_QUERY, rows_path, variables=variables, limit=args.first or 50,
+                        tenant_override=args.tenant, verify_ssl=not args.insecure)
+    data = paged["firstPage"] or {}
+    result = ((data.get("runtime") or {}).get("transientQuery") or {}).get("simple") or {}
     total = result.get("totalCount", "?")
     items = result.get("items") or []
+    if items:
+        items[0]["rows"] = {"totalCount": paged["totalCount"], "items": paged["nodes"]}
+        for row in paged["nodes"]:
+            warn_truncated(row.get("cells"), "cells of a row")
 
     if args.json:
         print(json.dumps({"totalCount": total, "items": items}, indent=2))
@@ -409,22 +426,8 @@ def cmd_query(context, args):
 def cmd_filter(context, args):
     value = _coerce_value(args.value)
     field_filter = _build_field_filter(args.attr, args.op, value)
-    variables = {
-        "ckId": args.ckId,
-        "first": args.first or 50,
-        "fieldFilter": field_filter,
-    }
-    sort = _parse_sort(args.sort)
-    if sort:
-        variables["sortOrder"] = sort
-
-    data = graphql_query(context, Q_FILTER, variables=variables, tenant_override=args.tenant, verify_ssl=not args.insecure)
-    conn = data.get("runtime", {}).get("runtimeEntities")
-    if conn is None:
-        print(f"Error: could not filter '{args.ckId}' (type may be abstract or invalid).", file=sys.stderr)
-        sys.exit(1)
-    total = conn.get("totalCount", "?")
-    entities = collect_connection(conn)
+    variables = {"ckId": args.ckId, "fieldFilter": field_filter}
+    total, entities, _ = _fetch_entities(context, args, Q_FILTER, variables, "filter")
 
     if args.json:
         print(json.dumps({"totalCount": total, "entities": entities}, indent=2))
@@ -461,7 +464,8 @@ def main():
         p.add_argument("--insecure", action="store_true",
                        help="Disable SSL certificate verification (for localhost dev)")
         if with_first:
-            p.add_argument("--first", type=int, default=None, help="Pagination limit")
+            p.add_argument("--first", type=positive_int, default=None,
+                           help="Number of results (default 50); read in pages of at most 1000")
         if with_sort:
             p.add_argument("--sort", type=str, default=None,
                            help="Sort by attribute (e.g. name:asc, name:desc)")

@@ -19,16 +19,19 @@ import sys
 import os
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from _octo_common import load_context, graphql_query, collect_connection
+from _octo_common import (load_context, graphql_query, collect_connection, fetch_pages,
+                          positive_int, warn_truncated)
 
 
 # ---------------------------------------------------------------------------
 # GraphQL queries
 # ---------------------------------------------------------------------------
 
-Q_MODELS = """{
+Q_MODELS = """
+query($first: Int!, $after: String) {
     constructionKit {
-        models {
+        models(first: $first, after: $after) {
+            pageInfo { hasNextPage endCursor }
             edges {
                 node {
                     id { name version fullName semanticVersionedFullName }
@@ -41,10 +44,12 @@ Q_MODELS = """{
     }
 }"""
 
-Q_TYPES = """{
+Q_TYPES = """
+query($first: Int!, $after: String) {
     constructionKit {
-        types(first: %d) {
+        types(first: $first, after: $after) {
             totalCount
+            pageInfo { hasNextPage endCursor }
             edges {
                 node {
                     ckTypeId { fullName semanticVersionedFullName }
@@ -58,9 +63,12 @@ Q_TYPES = """{
     }
 }"""
 
-Q_TYPE_DETAIL = """{
+# Detail of one type: a lookup by ckId (the fullName found with Q_TYPES); its nested
+# connections are read with one bounded page and a cut-off is reported (warn_truncated).
+Q_TYPE_DETAIL = """
+query($ckId: String!) {
     constructionKit {
-        types(first: 200) {
+        types(ckId: $ckId, first: 1) {
             edges {
                 node {
                     ckTypeId { fullName semanticVersionedFullName }
@@ -68,7 +76,8 @@ Q_TYPE_DETAIL = """{
                     isFinal
                     description
                     baseType { ckTypeId { fullName } }
-                    attributes {
+                    attributes(first: 1000) {
+                        pageInfo { hasNextPage }
                         edges {
                             node {
                                 attributeName
@@ -84,17 +93,19 @@ Q_TYPE_DETAIL = """{
                         in { all { roleId { fullName semanticVersionedFullName } originCkTypeId { fullName semanticVersionedFullName } targetCkTypeId { fullName semanticVersionedFullName } navigationPropertyName multiplicity } }
                         out { all { roleId { fullName semanticVersionedFullName } originCkTypeId { fullName semanticVersionedFullName } targetCkTypeId { fullName semanticVersionedFullName } navigationPropertyName multiplicity } }
                     }
-                    derivedTypes { edges { node { ckTypeId { fullName } } } }
+                    derivedTypes(first: 1000) { pageInfo { hasNextPage } edges { node { ckTypeId { fullName } } } }
                 }
             }
         }
     }
 }"""
 
-Q_ENUMS = """{
+Q_ENUMS = """
+query($first: Int!, $after: String) {
     constructionKit {
-        enums(first: %d) {
+        enums(first: $first, after: $after) {
             totalCount
+            pageInfo { hasNextPage endCursor }
             edges {
                 node {
                     ckEnumId { fullName semanticVersionedFullName }
@@ -108,9 +119,11 @@ Q_ENUMS = """{
     }
 }"""
 
-Q_SEARCH_TYPES = """{
+Q_SEARCH_TYPES = """
+query($first: Int!, $after: String) {
     constructionKit {
-        types(first: 200) {
+        types(first: $first, after: $after) {
+            pageInfo { hasNextPage endCursor }
             edges {
                 node {
                     ckTypeId { fullName }
@@ -119,7 +132,14 @@ Q_SEARCH_TYPES = """{
                 }
             }
         }
-        enums(first: 200) {
+    }
+}"""
+
+Q_SEARCH_ENUMS = """
+query($first: Int!, $after: String) {
+    constructionKit {
+        enums(first: $first, after: $after) {
+            pageInfo { hasNextPage endCursor }
             edges {
                 node {
                     ckEnumId { fullName }
@@ -129,6 +149,43 @@ Q_SEARCH_TYPES = """{
         }
     }
 }"""
+
+
+def _paged(context, args, query, path, limit=None):
+    """All nodes (or the first `limit`) of a CK connection, read in pages of at most 1000."""
+    return fetch_pages(context, query, path, limit=limit, tenant_override=args.tenant,
+                       verify_ssl=not args.insecure)
+
+
+def _find_type(context, args, target):
+    """Find a CK type by fullName, semanticVersionedFullName or short name; return its detail or None."""
+    types = _paged(context, args, Q_TYPES, ["constructionKit", "types"])["nodes"]
+    match = None
+    for t in types:
+        fn = t["ckTypeId"]["fullName"]
+        svfn = t["ckTypeId"].get("semanticVersionedFullName", "")
+        if fn == target or svfn == target:
+            match = t
+            break
+    # Also try partial match (just the type name without model prefix)
+    if not match:
+        for t in types:
+            fn = t["ckTypeId"]["fullName"]
+            short = fn.split("/", 1)[1] if "/" in fn else fn
+            if short == target:
+                match = t
+                break
+    if not match:
+        return None
+    data = graphql_query(context, Q_TYPE_DETAIL, variables={"ckId": match["ckTypeId"]["fullName"]},
+                         tenant_override=args.tenant, verify_ssl=not args.insecure)
+    details = collect_connection(data["constructionKit"]["types"])
+    if not details:
+        return None
+    detail = details[0]
+    warn_truncated(detail.get("attributes"), "attributes")
+    warn_truncated(detail.get("derivedTypes"), "derived types")
+    return detail
 
 
 # ---------------------------------------------------------------------------
@@ -159,8 +216,7 @@ def _group_by_model(items, name_key):
 # ---------------------------------------------------------------------------
 
 def cmd_models(context, args):
-    data = graphql_query(context, Q_MODELS, tenant_override=args.tenant, verify_ssl=not args.insecure)
-    models = collect_connection(data["constructionKit"]["models"])
+    models = _paged(context, args, Q_MODELS, ["constructionKit", "models"])["nodes"]
 
     if args.json:
         print(json.dumps(models, indent=2))
@@ -184,8 +240,7 @@ def cmd_models(context, args):
 
 
 def cmd_model(context, args):
-    data = graphql_query(context, Q_MODELS, tenant_override=args.tenant, verify_ssl=not args.insecure)
-    models = collect_connection(data["constructionKit"]["models"])
+    models = _paged(context, args, Q_MODELS, ["constructionKit", "models"])["nodes"]
 
     target = args.model_name
     match = None
@@ -227,11 +282,9 @@ def cmd_model(context, args):
 
 
 def cmd_types(context, args):
-    first = args.first or 200
-    data = graphql_query(context, Q_TYPES % first, tenant_override=args.tenant, verify_ssl=not args.insecure)
-    conn = data["constructionKit"]["types"]
-    total = conn.get("totalCount", "?")
-    types = collect_connection(conn)
+    result = _paged(context, args, Q_TYPES, ["constructionKit", "types"], limit=args.first or 200)
+    total = result["totalCount"] if result["totalCount"] is not None else "?"
+    types = result["nodes"]
 
     # Filter by model if requested
     if args.model:
@@ -272,25 +325,8 @@ def cmd_types(context, args):
 
 
 def cmd_type(context, args):
-    data = graphql_query(context, Q_TYPE_DETAIL, tenant_override=args.tenant, verify_ssl=not args.insecure)
-    types = collect_connection(data["constructionKit"]["types"])
-
     target = args.type_name
-    match = None
-    for t in types:
-        fn = t["ckTypeId"]["fullName"]
-        svfn = t["ckTypeId"].get("semanticVersionedFullName", "")
-        if fn == target or svfn == target:
-            match = t
-            break
-    # Also try partial match (just the type name without model prefix)
-    if not match:
-        for t in types:
-            fn = t["ckTypeId"]["fullName"]
-            short = fn.split("/", 1)[1] if "/" in fn else fn
-            if short == target:
-                match = t
-                break
+    match = _find_type(context, args, target)
 
     if not match:
         print(f"No type found matching '{target}'.", file=sys.stderr)
@@ -359,11 +395,9 @@ def cmd_type(context, args):
 
 
 def cmd_enums(context, args):
-    first = args.first or 200
-    data = graphql_query(context, Q_ENUMS % first, tenant_override=args.tenant, verify_ssl=not args.insecure)
-    conn = data["constructionKit"]["enums"]
-    total = conn.get("totalCount", "?")
-    enums = collect_connection(conn)
+    result = _paged(context, args, Q_ENUMS, ["constructionKit", "enums"], limit=args.first or 200)
+    total = result["totalCount"] if result["totalCount"] is not None else "?"
+    enums = result["nodes"]
 
     # Filter by model if requested
     if args.model:
@@ -402,8 +436,7 @@ def cmd_enums(context, args):
 
 
 def cmd_enum(context, args):
-    data = graphql_query(context, Q_ENUMS % 200, tenant_override=args.tenant, verify_ssl=not args.insecure)
-    enums = collect_connection(data["constructionKit"]["enums"])
+    enums = _paged(context, args, Q_ENUMS, ["constructionKit", "enums"])["nodes"]
 
     target = args.enum_name
     match = None
@@ -448,9 +481,8 @@ def cmd_enum(context, args):
 
 
 def cmd_search(context, args):
-    data = graphql_query(context, Q_SEARCH_TYPES, tenant_override=args.tenant, verify_ssl=not args.insecure)
-    types = collect_connection(data["constructionKit"]["types"])
-    enums = collect_connection(data["constructionKit"]["enums"])
+    types = _paged(context, args, Q_SEARCH_TYPES, ["constructionKit", "types"])["nodes"]
+    enums = _paged(context, args, Q_SEARCH_ENUMS, ["constructionKit", "enums"])["nodes"]
 
     term = args.search_term.lower()
 
@@ -490,25 +522,8 @@ def cmd_search(context, args):
 
 
 def cmd_preflight(context, args):
-    data = graphql_query(context, Q_TYPE_DETAIL, tenant_override=args.tenant, verify_ssl=not args.insecure)
-    types = collect_connection(data["constructionKit"]["types"])
-
     target = args.type_name
-    match = None
-    for t in types:
-        fn = t["ckTypeId"]["fullName"]
-        svfn = t["ckTypeId"].get("semanticVersionedFullName", "")
-        if fn == target or svfn == target:
-            match = t
-            break
-    # Also try partial match (just the type name without model prefix)
-    if not match:
-        for t in types:
-            fn = t["ckTypeId"]["fullName"]
-            short = fn.split("/", 1)[1] if "/" in fn else fn
-            if short == target:
-                match = t
-                break
+    match = _find_type(context, args, target)
 
     if not match:
         print(f"No type found matching '{target}'.", file=sys.stderr)
@@ -739,7 +754,8 @@ def main():
         p.add_argument("--insecure", action="store_true",
                        help="Disable SSL certificate verification (for localhost dev)")
         if with_first:
-            p.add_argument("--first", type=int, default=None, help="Pagination limit")
+            p.add_argument("--first", type=positive_int, default=None,
+                           help="Number of results; read in pages of at most 1000")
         if with_model:
             p.add_argument("--model", type=str, default=None, help="Filter by model fullName")
 
