@@ -1162,6 +1162,7 @@ Query Claude AI for document analysis, information extraction, and (optionally) 
 | `jsonFormatSample` | string | (built-in sample) | Example JSON structure for structured responses (not used when `jsonSchema` is set) |
 | `jsonSchema` | string | optional | JSON Schema (as a JSON string) the answer must satisfy; only with `responseFormat: json`. See *Guaranteed JSON* below |
 | `maxJsonRepairAttempts` | int | 1 | Repair calls when a `jsonSchema` answer is invalid (hard cap 2, `0` = none). Ignored without `jsonSchema` |
+| `schemaEnforcement` | string | `provider` | `provider` (default, unchanged behaviour): schema sent for constrained decoding + local validation. `validateOnly`: no schema sent (first and repair calls), local repair + validation + repair calls only. Case-insensitive; any other value is refused when the definition is read. See *Guaranteed JSON* below |
 | `includeRawResponse` | bool | false | Store the raw AI response |
 | `rawResponseOutputPath` | string | optional | Where to store the raw response |
 | `continueOnError` | bool | false | Continue the pipeline if the query fails |
@@ -1200,6 +1201,8 @@ Query Claude AI for document analysis, information extraction, and (optionally) 
 ```
 
 **Guaranteed JSON (`jsonSchema`).** With a schema (and `responseFormat: json`) the node asks the API for constrained decoding with the schema, then validates the parsed answer against the full schema after cheap local repairs (JSON extracted from prose, naked quotes, trailing commas, unclosed brackets, repeated keys). If it still does not parse or validate, it makes at most `maxJsonRepairAttempts` repair calls that send only the broken answer, the errors and the schema — the original prompt and source content are not sent again as inputs (the broken answer itself may of course quote parts of the content). An answer that stays invalid **fails the node** with the violated JSONPath(s), e.g. `$.sections[1].sortOrder: PropertyRequired` (`continueOnError` applies as usual). Keywords the API does not support for constrained decoding (`minimum`/`maximum`, `minLength`/`maxLength`/`pattern`, `minItems`/`maxItems`, …) are enforced only by the local validation. The copy sent to the API also sets `additionalProperties: false` on every object, so the model emits only the declared properties — a schema that needs free-form keys (maps, `patternProperties`) cannot be satisfied; use fixed property names or an array of key/value objects. Without `jsonSchema` nothing of this runs.
+
+**`schemaEnforcement`.** `provider` (default) is the behaviour above. `validateOnly` sends no `output_config` in the first call and in repair calls; the schema is still parsed before the first call and named in the prompt, and the local repairs, validation, repair calls and the JSONPath error are the same. Use it for a schema the provider cannot compile (large extraction contracts with many optional or nullable fields) or a model without structured outputs. **Automatic fallback (Anthropic Messages API only):** with `provider`, a schema with more than 24 optional properties (not in `required`) or more than 16 union-typed properties (`type` array or `anyOf`), counted over all object schemas, runs as `validateOnly` and logs one Info line with the counts and limits; the API would refuse it with HTTP 400. At exactly 24/16 the schema is sent as before.
 
 ```yaml
 - type: AnthropicAiQuery@1
@@ -1275,6 +1278,7 @@ One LLM query node for two provider APIs: `provider: Anthropic` (default; the An
 | `jsonFormatSample` | string | empty | Optional example JSON appended to the prompt (not used with `jsonSchema`) |
 | `jsonSchema` | string | optional | JSON Schema the answer must satisfy (provider structured outputs, then validation) — as for `AnthropicAiQuery@1` |
 | `maxJsonRepairAttempts` | int | 1 | Repair calls for a schema-invalid answer (cap 2, `0` = none) |
+| `schemaEnforcement` | string | `provider` | `provider` or `validateOnly`, as for `AnthropicAiQuery@1` (`validateOnly` sends no `response_format` to an OpenAI-compatible endpoint either); the automatic validate-only fallback applies only with provider `Anthropic` |
 | `includeRawResponse` / `rawResponseOutputPath` | bool / string | false / unset | Also write the raw model answer |
 | `usageOutputPath` | string | optional | Summed token usage of every call (tool rounds and repairs included) plus `estimatedCostUsd` |
 | `cacheSource` | bool | false | Main content as its own block with a prompt-cache breakpoint. **Anthropic only**; no effect with `OpenAiCompatible` |
