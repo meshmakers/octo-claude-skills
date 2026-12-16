@@ -157,3 +157,135 @@ def collect_connection(connection):
     if not connection or "edges" not in connection:
         return []
     return [edge["node"] for edge in connection["edges"] if edge.get("node")]
+
+
+# ---------------------------------------------------------------------------
+# Bounded queries and paging
+# ---------------------------------------------------------------------------
+
+# Largest page the scripts request. The asset repository's runtime query guard
+# counts (mode Warn) or refuses (mode Enforce, error ASSET1007) a connection that
+# selects items without `first` or with `first` above its page size (1000 by
+# default). Every connection in a script query therefore carries `first`, and
+# more items are read page by page with `after`.
+MAX_PAGE_SIZE = 1000
+
+
+def positive_int(value):
+    """argparse type for --first: a whole number of at least 1.
+
+    `first` counts with its absolute value on the server, so a negative number
+    would request that many items; zero would be read as "not set" by callers.
+    """
+    import argparse
+    try:
+        number = int(value)
+    except (TypeError, ValueError):
+        raise argparse.ArgumentTypeError(f"expected a whole number, got {value!r}")
+    if number < 1:
+        raise argparse.ArgumentTypeError(f"expected a number of at least 1, got {number}")
+    return number
+
+
+def connection_nodes(connection):
+    """Nodes of a connection, from `edges[].node` or `items` (whichever is selected)."""
+    if not connection:
+        return []
+    if "edges" in connection:
+        return collect_connection(connection)
+    return [item for item in (connection.get("items") or []) if item is not None]
+
+
+def _follow_path(data, path):
+    """Walk `path` (keys and list indices) into `data`; None when a step is missing."""
+    current = data
+    for step in path:
+        if current is None:
+            return None
+        if isinstance(step, int):
+            if not isinstance(current, list) or len(current) <= step:
+                return None
+            current = current[step]
+        else:
+            if not isinstance(current, dict):
+                return None
+            current = current.get(step)
+    return current
+
+
+def fetch_pages(context, query, path, variables=None, limit=None, tenant_override=None,
+                verify_ssl=True, first_var="first", after_var="after", page_size=MAX_PAGE_SIZE):
+    """Read a connection page by page and return its nodes.
+
+    `query` declares the variables named by `first_var` (Int) and `after_var`
+    (String), passes them to the connection at `path` (a list of keys and list
+    indices below `data`) and selects `pageInfo { hasNextPage endCursor }`.
+    Every request asks for at most `page_size` (<= MAX_PAGE_SIZE) items; pages
+    are read until `limit` nodes are collected (None: all of them) or the
+    server reports no next page.
+
+    Returns a dict:
+      nodes        the collected nodes (at most `limit`),
+      totalCount   totalCount of the first page, when selected,
+      hasNextPage  True when more items exist than were returned,
+      firstPage    the `data` of the first response (for fields outside the connection),
+      connection   the connection of the first response, or None when the
+                   server returned none (for example an abstract CK type).
+    """
+    if limit is not None and limit < 1:
+        raise ValueError("limit must be at least 1")
+    page_size = max(1, min(page_size, MAX_PAGE_SIZE))
+    variables = dict(variables or {})
+    variables.pop(after_var, None)
+
+    nodes = []
+    first_page = None
+    first_connection = None
+    has_next = False
+    while True:
+        remaining = None if limit is None else limit - len(nodes)
+        variables[first_var] = page_size if remaining is None else min(page_size, remaining)
+        data = graphql_query(context, query, variables=variables,
+                             tenant_override=tenant_override, verify_ssl=verify_ssl)
+        connection = _follow_path(data, path)
+        if first_page is None:
+            first_page = data
+            first_connection = connection
+        if connection is None:
+            break
+        page_nodes = connection_nodes(connection)
+        nodes.extend(page_nodes)
+        page_info = connection.get("pageInfo") or {}
+        has_next = bool(page_info.get("hasNextPage"))
+        cursor = page_info.get("endCursor")
+        if not has_next:
+            break
+        if limit is not None and len(nodes) >= limit:
+            break
+        if not page_nodes or not cursor:
+            # No progress possible; stop instead of looping on the same page.
+            break
+        variables[after_var] = cursor
+
+    if limit is not None and len(nodes) > limit:
+        nodes = nodes[:limit]
+        has_next = True
+    total = first_connection.get("totalCount") if isinstance(first_connection, dict) else None
+    return {
+        "nodes": nodes,
+        "totalCount": total,
+        "hasNextPage": has_next,
+        "firstPage": first_page,
+        "connection": first_connection,
+    }
+
+
+def warn_truncated(connection, what):
+    """Print a warning to stderr when a nested connection read with `first` has more items.
+
+    Nested connections inside a list (attributes of an entity, cells of a row,
+    attributes of a CK type) are read with one bounded page per parent; this
+    makes a cut-off visible instead of silent.
+    """
+    if isinstance(connection, dict) and (connection.get("pageInfo") or {}).get("hasNextPage"):
+        print(f"Warning: only the first {MAX_PAGE_SIZE} {what} are shown.", file=sys.stderr)

@@ -371,6 +371,35 @@ octo-cli -c GetClientMirrors -id <clientId>
 |---|---|---|---|
 | `-id` | `clientId` | The ClientId whose mirror sub-tenants to list | Yes |
 
+#### GetClientMirrorRoles / SetClientMirrorRoles
+A mirror holds no roles of its own; a confidential client-credentials client carries the list of roles its mirrors get
+(`Client.MirrorRoleNames`, System.Identity 3.9.0). Identity assigns the listed roles to every mirror, also in child and nested
+tenants created later. `SetClientMirrorRoles` is a **dry run by default** (one row per child tenant); `-apply` writes.
+```
+octo-cli -c GetClientMirrorRoles -id <clientId> [-j]
+octo-cli -c SetClientMirrorRoles -id <clientId> -r <role1,role2> [-apply] [-j]
+octo-cli -c SetClientMirrorRoles -id <clientId> -clear [-apply]
+```
+| Flag | Long | Description | Required |
+|---|---|---|---|
+| `-id` | `clientId` | The original client (a confidential client_credentials client of the context's tenant) | Yes |
+| `-r` | `roles` | The complete list of role names, comma-separated; **replaces** the stored list | No |
+| `-clear` | `clear` | Clear the list: removes every role identity manages on the mirrors (roles set by hand stay) | No |
+| `-apply` | `apply` | Write the list and reconcile the mirrors (without it nothing is written) | No |
+| `-j` | `json` | Output as JSON | No |
+
+Rules: the caller needs `TenantManagement` and must hold every built-in role it lists; `TenantManagement`, `UserManagement`,
+`SecretManagement`, `AdminPanelManagement`, `AiBudgetAdmin` and `ClientProvisioning` are never mirrored
+(`MIRROR_ROLE_NOT_ALLOWED`). Per mirror, a role no longer listed is removed only where identity assigned or adopted it; a role set
+by hand stays (`HAND-SET`); a role the child tenant's administrator removed is recorded as declined and not assigned again.
+
+**CD deploy clients** (`ci-deploy-<cluster>`) need only the narrow built-in role `WorkloadDeployment` (System.Identity.Bootstrap
+1.14.0, System.Communication 4.26.0): it admits `DeployableWorkload.SetChartVersion-1` and `Deploy-1` only (octo-cli
+`UpdateWorkloadChartVersion`, `DeployWorkload`), not pipeline execution, secret rotation or undeploy. Switching a deploy client
+from `CommunicationManagement` to `WorkloadDeployment` changes the mirror list and the client's own role in its tenant; where the
+platform repositories are available, use the guarded switch script of the deployment repository (dry run, refusals, rollback)
+instead of a bare `SetClientMirrorRoles`.
+
 #### SetClientAutoProvision
 Flips the `AutoProvisionInChildTenants` flag on an existing client. Flipping to `true` does not auto-backfill.
 ```
@@ -1082,6 +1111,7 @@ entities:
           transformations:
             - type: GetRtEntitiesByType@1
               ckTypeId: SomeModel/SomeType
+              take: 1000                  # bounded read; next page with skip
               targetPath: $.items
 ```
 
@@ -1491,6 +1521,19 @@ octo-cli -c Restore -tid <tenantId> -db <database> -f <file> [-oldDb <oldDatabas
 | `-f` | `file` | Backup file (*.tar.gz) | Yes |
 | `-oldDb` | `oldDatabaseName` | Old database name (if different) | No |
 | `-w` | `wait` | Wait for restore job to complete | No |
+
+- Runs through the job API (`Restore-1` does not report failed archives, unchecked rollups and warnings yet). Its job status
+  read is deprecated: the command logs one warning naming `GET system/v1/jobs` (expected, no action needed).
+
+#### Job API and the asynchronous methods (bot service)
+The bot job API `system/v1/jobs` is deprecated. In the tenant of the context `Dump`, `ExportArchiveData` and
+`ImportArchiveData` run through the asynchronous methods `System.Bot/TenantRepository.Dump-1`, `ExportArchiveData-1` and
+`ImportArchiveData-1`: they print `<Kind> operation '<operationId>' accepted` and the progress, read no job status, and
+download from `<tenant>/v1/jobs/download`. `ImportArchiveData` without `-w` ends after the start (follow it with
+`GetOperation -id <operationId> -w`). Another tenant (`-tid <child>` from the parent's context) and a service without the
+method use the job API. A command that calls a deprecated job endpoint (`Restore`, `ImportCk`, `ImportRt`, `ExportRt*`,
+`RunFixupScripts`, `FixAll`, `ImportFromCatalog`, `ReprotectSecrets`, `RestoreSecretSweepDump`) logs one warning per
+endpoint; the command still works.
 
 #### RunFixupScripts
 Runs fixup scripts for current tenant. To wait for the job to complete, use `-w`.

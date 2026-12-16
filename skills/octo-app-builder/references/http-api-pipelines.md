@@ -303,6 +303,7 @@ transformations:
   - type: GetRtEntitiesByType@1
     ckTypeId: Demo.Tickets/Ticket
     targetPath: $.lookup
+    take: 1                                # one ticket per RtId
     fieldFilters:
       - attributePath: RtId
         operator: Equals

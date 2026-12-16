@@ -2,6 +2,29 @@
 
 All notable changes to the octo-claude-skills plugin. Format loosely follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [0.28.32] — 2026-12-16
+
+### Added
+
+- **`octo`** — mirror roles and the narrow CD role (AB#10048, Feature AB#5701): `references/command-reference.md` documents `GetClientMirrorRoles` / `SetClientMirrorRoles` (flags `-id`, `-r`, `-clear`, `-apply`, `-j`; dry run by default; caller rule, deny-list, managed vs hand-set vs declined roles) and that CD deploy clients need only `WorkloadDeployment` (System.Identity.Bootstrap 1.14.0, System.Communication 4.26.0); `SKILL.md` lists both commands in the identity table.
+- **`pipeline-expert`** — `schemaEnforcement` of `AnthropicAiQuery@1` and `LlmQuery@1` (AB#10917): rows in both parameter tables of `references/node-reference-mesh.md` and a paragraph after *Guaranteed JSON*: `provider` (default, unchanged) or `validateOnly` (no schema sent in the first and repair calls; local repair, validation and repair calls unchanged), when to use it, and the automatic validate-only of the Anthropic Messages API for a schema with more than 24 optional or 16 union-typed properties (one Info line; at 24/16 unchanged; OpenAI-compatible endpoints keep their schema).
+### Changed
+
+- **`octo`** — bot job API (AB#10948, Feature AB#5706): `references/command-reference.md` says which commands run through
+  the asynchronous `System.Bot/TenantRepository` methods (`Dump`, `ExportArchiveData`, `ImportArchiveData` in the tenant of
+  the context), that downloads use `<tenant>/v1/jobs/download`, that `Restore` and the job types without an operation handle
+  stay on the deprecated job API, and that such a command logs one deprecation warning per endpoint.
+### Changed
+
+- **`octo-mcp`** — tool names and agent tool lists (AB#11110): step 9 of the tool checklist (unique, `^[a-zA-Z0-9_-]+$`, at most 37 characters; the exception list `KnownOverLongNames` in `ToolNameRulesTests.cs`, today only `add_active_directory_identity_provider`, not renamed) and a section *Server Name and Agent Tool Lists*: `octo-claude-pm` ships no OctoMesh server; each developer registers the user-scope server `octomesh-knowledge` (`claude mcp add --transport http -s user`, then `/mcp` login), agents list `knowledge_search` and `knowledge_get` by name with no wildcard, agent-named tools keep to 39 characters under the 25-character prefix `mcp__octomesh-knowledge__`, and the server instructions' fallback when the tools cannot be called.
+### Fixed
+
+- **`octo`** — the explorer scripts send bounded queries (AB#11137, Feature AB#8793): every connection of every GraphQL query in `skills/octo/scripts/` carries `first` (at most 1000), nested connections included - the outbound association records of `rt_explorer.py get` (paged with `after`, so all of them are read), entity attributes, the rows (paged) and cells of `rt_explorer.py query`, the CK models, types and enums of `ck_explorer.py` (paged; `type`/`preflight` now find a type beyond the first 200 and load its detail by `ckId`) and the queries of `_verify_data_layer.py`. A shared pager `fetch_pages` in `_octo_common.py` reads more than 1000 items page by page; `--first` accepts only whole numbers of at least 1 and a value above 1000 is read in pages; a cut-off of a nested connection is printed as a warning. Under the asset repository's query guard in mode `Enforce` the scripts are no longer refused with `ASSET1007`. New test `tests/test_octo_script_queries.py` fails on any connection in a script query without `first` (or with a literal outside 1..1000) and tests the pager. The `octo` `SKILL.md` sentence on `first` now describes all connection levels.
+
+### Changed
+
+- **`octo`, `pipeline-expert`** — bounded queries (AB#10747, Feature AB#8793): `octo` `SKILL.md` says every runtime query sets `first` (or selects only `totalCount`), also for `aggregation`/`fieldAggregations` of an entity connection, and points to the public *Query Limits* page instead of copying limits. `pipeline-expert` `SKILL.md` asks for `take` and `skip` on `GetRtEntitiesByType@1`/`GetQueryById@1` and points to the same page; the examples in `references/node-reference-mesh.md` (cross-tenant reads) and `references/pipeline-examples.md` (`GetQueryById@1`, `GetRtEntitiesByType@1` with `IN` filters) set `take`, as do the pipeline examples in `octo` `references/command-reference.md` (ImportRt) and `octo-app-builder` `references/http-api-pipelines.md` (lookup by `RtId`).
+
 ## [0.28.31] — 2026-12-11
 
 ### Added
