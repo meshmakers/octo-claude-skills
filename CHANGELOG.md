@@ -14,6 +14,9 @@ All notable changes to the octo-claude-skills plugin. Format loosely follows [Ke
   the asynchronous `System.Bot/TenantRepository` methods (`Dump`, `ExportArchiveData`, `ImportArchiveData` in the tenant of
   the context), that downloads use `<tenant>/v1/jobs/download`, that `Restore` and the job types without an operation handle
   stay on the deprecated job API, and that such a command logs one deprecation warning per endpoint.
+### Changed
+
+- **`octo-mcp`** — tool names and agent tool lists (AB#11110): step 9 of the tool checklist (unique, `^[a-zA-Z0-9_-]+$`, at most 37 characters; the exception list `KnownOverLongNames` in `ToolNameRulesTests.cs`, today only `add_active_directory_identity_provider`, not renamed) and a section *Server Name and Agent Tool Lists*: `octo-claude-pm` ships no OctoMesh server; each developer registers the user-scope server `octomesh-knowledge` (`claude mcp add --transport http -s user`, then `/mcp` login), agents list `knowledge_search` and `knowledge_get` by name with no wildcard, agent-named tools keep to 39 characters under the 25-character prefix `mcp__octomesh-knowledge__`, and the server instructions' fallback when the tools cannot be called.
 
 ## [0.28.31] — 2026-12-11
 
