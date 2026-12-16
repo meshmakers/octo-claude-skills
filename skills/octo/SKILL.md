@@ -118,6 +118,8 @@ Command-name + one-line purpose + safety type only. **For full flag detail, read
 | `AddClientToGroup` / `RemoveClientFromGroup` | Add/remove a client to/from a group (`-id <groupId> -cid <clientId>`); the client inherits the group's roles | Mutating |
 | `GetClientRoles` | List the roles assigned directly to a client in the context's tenant (`-id <clientId>`; JSON `Id`/`Name`, no group-inherited roles) | Read-only |
 | `GetClientMirrors` | List sub-tenants a client is mirrored into | Read-only |
+| `GetClientMirrorRoles` | Show the roles a client hands to its mirrors (`-id`) | Read-only |
+| `SetClientMirrorRoles` | Set the mirror role list (`-id -r <roles>` or `-clear`; dry run unless `-apply`); CD clients: `WorkloadDeployment` only | Mutating |
 | `SetClientAutoProvision` | Flip a client's auto-provision flag (no backfill) | Mutating |
 | `ProvisionClientInExistingTenants` | Backfill a flagged client into all existing sub-tenants | Mutating |
 | `ProvisionClientInTenant` | Provision a flagged client into one sub-tenant (`-ctid`) | Mutating |
