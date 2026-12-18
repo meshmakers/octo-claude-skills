@@ -2,10 +2,26 @@
  "$comment": "Fixture in the shape of octo-claude-pm teams.json; IDs are made up.",
  "project": "Fixture",
  "sustain": {
-  "features": {
-   "core": 101,
-   "ops": 104
-  }
+  "quarters": [
+   {
+    "quarter": "Q1/2026",
+    "from": "2026-01-01",
+    "epic": 100,
+    "features": {
+     "core": 101,
+     "ops": 104
+    }
+   },
+   {
+    "quarter": "Q2/2026",
+    "from": "2026-04-01",
+    "epic": 200,
+    "features": {
+     "core": 201,
+     "ops": 204
+    }
+   }
+  ]
  },
  "teams": [
   {
