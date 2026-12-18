@@ -6,7 +6,7 @@ Exhaustive detail behind the SKILL.md overview. Verified against the `octo-mcp-s
 
 The MCP server began as a thin runtime-CRUD proxy (v1.0–1.1). v1.2–1.3 added the full `octo-cli` surface via the SDK service clients plus out-of-band file transfer. v1.4 added aggregation + stream-data query parity with the asset-repo GraphQL transient-query API. Three families coexist **on purpose** and must not be merged:
 
-- **Family 1 (platform-admin)** talks HTTP to the backend services via `OctoServiceClientFactory` + `*ClientContext` helpers — the same code path the CLI uses, so orchestrated workflows (tenant create + admin provision, blueprint update + auto-backup, workload deploy through pool) behave identically.
+- **Family 1 (platform-admin)** talks HTTP to the backend services via `OctoServiceClientFactory` + `*ClientContext` helpers — the same code path the CLI uses, so orchestrated workflows (tenant create + admin provision, blueprint update, workload deploy through pool) behave identically.
 - **Family 2 (generic CK CRUD + schema)** talks directly to `ITenantRepository` (MongoDB) — fast generic CRUD and schema discovery, no HTTP overhead, no platform-admin orchestration.
 - **Family 3 (aggregation + stream-data)** also hits the engine directly (`ITenantRepository` for runtime aggregations; `ITenantContext.GetStreamDataRepository()` for stream-data), with its own lowercase enum + `AggregationMapper` conventions, mirroring the asset-repo GraphQL transient/persisted query surface so the AI never builds GraphQL.
 
