@@ -169,13 +169,13 @@ Invoke-BuildAll -configuration DebugL -excludeFrontend $true
 
 ### Blueprint Apply / Update Failures
 
-**Symptom:** A blueprint install, update, or rollback errors out, or seed data is missing.
+**Symptom:** A blueprint install, update, or uninstall errors out, or seed data is missing.
 
 **Diagnosis:**
 1. Query the tenant DB for `System/BlueprintInstallation` rows (name, version, `SeedDataChecksum`, `IsDependency`) and `System/BlueprintHistory`
 2. Check the platform event log for `BlueprintOperationFailed` events (emitted over the DistributionEventHub)
 3. Blueprint apply auto-installs missing CK model dependencies (`EnsureCkModelInstalledAsync`); a stuck dependency model surfaces here too
-4. Backups created before an update are `System/BlueprintBackup` rows (rollback source)
+4. There is no rollback and no automatic backup. The only way back is `octo-cli -c Restore` of a tenant dump (`octo-cli -c Dump`) taken before the update; everything written after the dump is lost
 
 ### Token Refresh Fails After Restart
 
