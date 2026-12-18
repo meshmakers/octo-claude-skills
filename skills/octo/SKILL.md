@@ -1,6 +1,6 @@
 ---
 name: octo
-description: "Primary entry point and router for ALL OctoMesh tasks. Drives the octo-cli for platform administration (users, roles, groups, tenants, clients, identity providers, blueprints, CK catalog/library management, stream-data archives, communication adapters/pipelines, AI services) and explores the data model and runtime instances via GraphQL. Routes specialized work to sibling skills. When unsure which OctoMesh skill to use, start here. Trigger on: OctoMesh, octo-cli, CLI command, environment switch, auth/login, AuthStatus, tenant, temporary tenant, test tenant, user, role, group, client credentials, non-interactive login, headless authentication, LogInClientCredentials, client mirroring, identity provider, blueprint install/update/rollback, CK catalog, library management, LibraryStatus, stream data archive, archive activation, EnableAi, adapter, deploy pipeline, data flow, MovePipelines, data model, Construction Kit, CK type, enum, association, GraphQL introspection, runtime instance query, list/count/search/filter entities, building, services, Docker, debugging, pipeline YAML, ETL, commit, PR, AB#, MCP server, Refinery Studio, communication operator, Helm."
+description: "Primary entry point and router for ALL OctoMesh tasks. Drives the octo-cli for platform administration (users, roles, groups, tenants, clients, identity providers, blueprints, CK catalog/library management, stream-data archives, communication adapters/pipelines, AI services) and explores the data model and runtime instances via GraphQL. Routes specialized work to sibling skills. When unsure which OctoMesh skill to use, start here. Trigger on: OctoMesh, octo-cli, CLI command, environment switch, auth/login, AuthStatus, tenant, temporary tenant, test tenant, user, role, group, client credentials, non-interactive login, headless authentication, LogInClientCredentials, client mirroring, identity provider, blueprint install/update/uninstall, CK catalog, library management, LibraryStatus, stream data archive, archive activation, EnableAi, adapter, deploy pipeline, data flow, MovePipelines, data model, Construction Kit, CK type, enum, association, GraphQL introspection, runtime instance query, list/count/search/filter entities, building, services, Docker, debugging, pipeline YAML, ETL, commit, PR, AB#, MCP server, Refinery Studio, communication operator, Helm."
 allowed-tools:
   - "Read(${CLAUDE_PLUGIN_ROOT}/skills/octo/references/*)"
   - "Bash(bash ${CLAUDE_PLUGIN_ROOT}/skills/octo/scripts/run_python.sh:*)"
@@ -152,7 +152,7 @@ Command-name + one-line purpose + safety type only. **For full flag detail, read
 | `ExportRtByDeepGraph` | Export by association graph → ZIP (`-f`, `-id`, `-t`) | Read-only |
 | `CreateFixupScript` | Create a fixup script | Mutating |
 | **CK catalog / library** (see below) | Catalog browse, dependency/upgrade checks, import, status, fix | R / Mut |
-| **Blueprints** (see below) | Install/update/rollback/uninstall blueprints | R / Mut |
+| **Blueprints** (see below) | Install/update/uninstall blueprints | R / Mut |
 | **Stream-data archives** (see below) | Enable stream data; archive lifecycle + rollups | R / Mut / Destr |
 
 #### CK Catalog / Library Management
@@ -179,13 +179,13 @@ Changing the data model requires scope `octo_api` **and** the tenant role **Data
 | `ListBlueprints` | List blueprints across catalogs | Read-only |
 | `ListBlueprintInstallations` | List blueprints installed on the active tenant | Read-only |
 | `RefreshBlueprintCatalogs` | Refresh blueprint catalog caches, forced (`-cn` optional; MCP `refresh_blueprint_catalogs`) | Mutating |
-| `ListBlueprintBackups` | List pre-update tenant backups | Read-only |
 | `GetBlueprintHistory` | Blueprint application history for the tenant | Read-only |
 | `PreviewBlueprintUpdate` | Preview an update without applying (`-tv`, `-m`) | Read-only |
 | `InstallBlueprint` | Install a blueprint (`-b`, `-f` force re-apply) | Mutating |
-| `UpdateBlueprint` | Apply an update (`-tv`, `-m`, `-nb`, `-dr`) | Mutating |
-| `RollbackBlueprint` | Roll tenant back to a backup (`-bid`) | Destructive |
+| `UpdateBlueprint` | Apply an update (`-tv`, `-m`, `-dr`); cannot be undone | Mutating |
 | `UninstallBlueprint` | Remove a blueprint (`-n`, `-c` cascade) | Destructive |
+
+> **No rollback, no automatic backup.** Before `UpdateBlueprint` take a `Dump` (`-iad` when the tenant has archives). The only way back is `Restore` of that dump; it replaces the whole tenant and everything written after the dump is lost.
 
 > Blueprint history/preview/update used to live in `octo-bpm`; those commands were removed — use these octo-cli commands. `octo-bpm` (authoring CLI) has `new`, `validate`, `pack`, `list`, `version`, `catalogs`, `get`, `publish`, `unpublish`, `config`. `unpublish` removes a blueprint/version from a catalog (inverse of `publish`; dry-run unless `-f`; `-r <version>` for one version, omit `-r` for all).
 
@@ -294,7 +294,7 @@ All communication commands accept plain runtime object IDs — the SDK builds th
 
 - **Read-only commands** (Get*, List*, AuthStatus, Export*, Dump, Check*, Preview*, LibraryStatus): execute directly, no confirmation needed
 - **Mutating commands** (Create*, Update*, Delete*, Add*, Remove*, Enable*, Disable*, Import*, Install*, Provision*, Activate*, Freeze*/Unfreeze*, Move*, Deploy*/Undeploy*, Clean*, Reset*, AddContext, Config, UseContext, RemoveContext, LogIn, LogInClientCredentials, Setup, Attach, Restore, RunFixupScripts, EnableAi, DisableAi): show command + summary, wait for user confirmation before executing
-- **Destructive commands** (`Delete`, `DeleteUser`, `Clean`, `DeleteArchive`, `RewindRollupWatermark`, `RollbackBlueprint`, `UninstallBlueprint`, `UndeployWorkload`, `UnprovisionClientFromTenant`): **never** auto-execute; require explicit confirmation. Most accept `-y` to skip the CLI's own prompt in scripts (`RewindRollupWatermark` has no `-y` flag and always requires confirmation) — do not pass `-y` on the user's behalf without confirmation. **Exception:** a `tmp-`-prefixed temporary tenant that the agent itself created earlier in the same session may be deleted with `-y` without re-confirmation (see `references/temp-tenants.md`).
+- **Destructive commands** (`Delete`, `DeleteUser`, `Clean`, `DeleteArchive`, `RewindRollupWatermark`, `UninstallBlueprint`, `UndeployWorkload`, `UnprovisionClientFromTenant`): **never** auto-execute; require explicit confirmation. Most accept `-y` to skip the CLI's own prompt in scripts (`RewindRollupWatermark` has no `-y` flag and always requires confirmation) — do not pass `-y` on the user's behalf without confirmation. **Exception:** a `tmp-`-prefixed temporary tenant that the agent itself created earlier in the same session may be deleted with `-y` without re-confirmation (see `references/temp-tenants.md`).
 - **Production environment**: add an explicit warning: "You are targeting PRODUCTION" and double-confirm
 - **Batch operations**: confirm the full batch plan before executing any individual command
 
@@ -450,7 +450,7 @@ Filter operators: `EQUALS`, `NOT_EQUALS`, `LESS_THAN`, `LESS_EQUAL_THAN`, `GREAT
 
 - N:M associations expose `navigationProp.TargetType::totalCount` and `::exists` as query columns and field filters (e.g. `sensors.Sensor::totalCount` `GREATER_THAN` `3`).
 - With stream data enabled, archives are `System.StreamData/Archive` → `RawArchive` / `RollupArchive` / `TimeRangeArchive`; query entities, aggregation functions (incl. `Integral` from System 2.8.0) and local-day bins are in `references/data-model-scripts.md`.
-- Blueprint state is tenant-local: `System/BlueprintInstallation`, `System/BlueprintHistory`, `System/BlueprintBackup`. The `isDataStream`/`isStreamType` GraphQL fields were removed; discover exact type IDs with `ck_explorer.py` first.
+- Blueprint state is tenant-local: `System/BlueprintInstallation`, `System/BlueprintHistory` (nothing writes the type `System/BlueprintBackup` today). The `isDataStream`/`isStreamType` GraphQL fields were removed; discover exact type IDs with `ck_explorer.py` first.
 
 Full detail: `references/data-model-scripts.md` (*`::` Association Meta-Query Columns*, *Stream-Data & Blueprint CK Types*).
 

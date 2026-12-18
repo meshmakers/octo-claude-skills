@@ -1243,7 +1243,7 @@ octo-cli -c FixAll [-w] [-y]
 
 ### Blueprints
 
-Blueprints package CK models + seed data and install/update/uninstall them per tenant. Blueprint state is stored tenant-locally in `System/BlueprintInstallation`, `System/BlueprintHistory`, `System/BlueprintBackup` (System CK 2.2.0). The blueprint folder name equals `blueprintId.Name` (no version suffix; the version lives in `blueprint.yaml`). History/preview/update used to live in `octo-bpm` (now removed there). `octo-bpm` (authoring CLI) has `new`, `validate`, `pack`, `list`, `version`, `catalogs`, `get`, `publish`, `unpublish`, `config`; `unpublish` removes a blueprint/version from a catalog (inverse of `publish`; dry-run unless `-f`; `-r <version>` for one version, omit `-r` for all).
+Blueprints package CK models + seed data and install/update/uninstall them per tenant. Blueprint state is stored tenant-locally in `System/BlueprintInstallation` and `System/BlueprintHistory` (System CK 2.2.0; nothing writes the type `System/BlueprintBackup` today). The blueprint folder name equals `blueprintId.Name` (no version suffix; the version lives in `blueprint.yaml`). History/preview/update used to live in `octo-bpm` (now removed there). `octo-bpm` (authoring CLI) has `new`, `validate`, `pack`, `list`, `version`, `catalogs`, `get`, `publish`, `unpublish`, `config`; `unpublish` removes a blueprint/version from a catalog (inverse of `publish`; dry-run unless `-f`; `-r <version>` for one version, omit `-r` for all).
 
 #### ListBlueprints
 Lists blueprints available across configured catalogs. No arguments.
@@ -1266,14 +1266,8 @@ Lists blueprints currently installed on the active tenant (distinct from the cat
 octo-cli -c ListBlueprintInstallations
 ```
 
-#### ListBlueprintBackups
-Lists tenant backups created before blueprint updates. No arguments.
-```
-octo-cli -c ListBlueprintBackups
-```
-
 #### GetBlueprintHistory
-Shows the blueprint application history for the current tenant. No arguments.
+Shows the blueprint application history for the current tenant (modes `Initial`, `Update`, `Migration`, `ReApply`; an uninstall writes no entry). No arguments.
 ```
 octo-cli -c GetBlueprintHistory
 ```
@@ -1325,26 +1319,25 @@ attributes together (e.g. a widget's `Config` and its emptied `DataSourceRtId`),
 #### UpdateBlueprint
 Applies a blueprint update to the active tenant.
 ```
-octo-cli -c UpdateBlueprint -tv <targetVersion> [-m <updateMode>] [-nb] [-dr]
+octo-cli -c UpdateBlueprint -tv <targetVersion> [-m <updateMode>] [-dr]
 ```
 | Flag | Long | Description | Required |
 |---|---|---|---|
 | `-tv` | `targetVersion` | Fully-qualified target blueprint id | Yes |
 | `-m` | `updateMode` | `Safe`, `Merge` (default), `Full`, or `Migration` | No |
-| `-nb` | `no-backup` | Skip the pre-update tenant backup (not recommended) | No |
 | `-dr` | `dry-run` | Simulate the update without persisting changes | No |
 | `-cb` | `confirm-blanking` | `<rtId>:<attribute>` - take the seed value for this attribute although the preview lists it under `BlankedAttributes` (repeatable) | No |
 | `-ab` | `allow-blanking` | Take the seed value for every listed blanked attribute (loud warning; prefer `--confirm-blanking`) | No |
 
-#### RollbackBlueprint
-Rolls the active tenant back to a previously-created blueprint backup. **Destructive.**
+**An update cannot be undone.** It creates no backup and there is no rollback command. Take a dump directly before the update;
+the only way back is to restore it. The restore replaces the whole tenant: everything written after the dump is lost, also data
+received from other systems.
 ```
-octo-cli -c RollbackBlueprint -bid <backupId> [-y]
+octo-cli -c Dump -tid <tenantId> -f ./before-update.tar.gz
+octo-cli -c Restore -tid <tenantId> -db <database> -f ./before-update.tar.gz -w
 ```
-| Flag | Long | Description | Required |
-|---|---|---|---|
-| `-bid` | `backupId` | Identifier of the backup to restore from | Yes |
-| `-y` | `yes` | Skip confirmation prompt | No |
+A `*.tar.gz` holds the MongoDB data only. With stream-data archives dump with `--include-archive-data` (`*.octobak.zip`) and
+restore with `--restore-archive-data`.
 
 #### UninstallBlueprint
 Removes a blueprint from the active tenant. **Destructive.**

@@ -215,7 +215,7 @@ When the installed tenant version differs from the requested version, `CkModelMi
 
 ### Backups Are No Longer Automatic
 
-`CkModelMigrationService` and `BlueprintService.UpgradeModelsAsync` now default `CreateBackup = false` (it used to be `true`, which forced a `mongodump` dependency into every container). Backups happen **only on explicit opt-in**. If your rollback plan assumed a mongodump snapshot was taken before an additive CK migration — it was not. Take an infrastructure volume backup yourself first (see database-operations.md).
+Neither a CK model migration nor a blueprint update creates a backup, and no option turns one on: the blueprint backup and rollback feature was removed from the engine. If your plan assumed that a snapshot exists — it does not. Take a tenant dump yourself first (`octo-cli -c Dump`), or locally an infrastructure volume backup (see database-operations.md). The way back is a restore; everything written after the dump is lost.
 
 ### EnsureCkModelInstalledAsync Bug History
 
@@ -251,8 +251,8 @@ Blueprint state lives **tenant-locally** in three CK types defined in `System` C
 | CK type | Stores |
 |---------|--------|
 | `System/BlueprintInstallation` | One row per applied blueprint (name, version, installed/updated timestamps, seed-data checksum, resolved dependencies, `IsDependency`) |
-| `System/BlueprintHistory` | Apply/update/uninstall history entries |
-| `System/BlueprintBackup` | Tenant backups created before blueprint updates (rollback source) |
+| `System/BlueprintHistory` | History entries of install, update, migration and re-apply (an uninstall writes none) |
+| `System/BlueprintBackup` | Nothing: the type exists, but nothing writes it today |
 
 Query these `RtEntity` rows in the affected tenant DB when a blueprint apply/update fails, and check the platform event log for `BlueprintOperationFailed` events emitted over the DistributionEventHub (see build-system.md).
 

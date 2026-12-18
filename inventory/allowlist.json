@@ -39,33 +39,6 @@
   },
   {
    "files": [
-    "skills/octo/references/command-reference.md"
-   ],
-   "kind": "octo-cli-argument",
-   "name": "UpdateBlueprint -nb",
-   "reason": "baseline 2026-11-25: argument not in inventory",
-   "workItem": 9797
-  },
-  {
-   "files": [
-    "skills/octo/references/command-reference.md"
-   ],
-   "kind": "octo-cli-command",
-   "name": "ListBlueprintBackups",
-   "reason": "baseline 2026-11-25: not in inventory",
-   "workItem": 9797
-  },
-  {
-   "files": [
-    "skills/octo/references/command-reference.md"
-   ],
-   "kind": "octo-cli-command",
-   "name": "RollbackBlueprint",
-   "reason": "baseline 2026-11-25: not in inventory",
-   "workItem": 9797
-  },
-  {
-   "files": [
     "skills/octo/references/environments.md"
    ],
    "kind": "cmdlet",
