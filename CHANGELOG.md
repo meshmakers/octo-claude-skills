@@ -2,6 +2,41 @@
 
 All notable changes to the octo-claude-skills plugin. Format loosely follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [0.28.33] — 2026-12-18
+
+### Changed
+
+- **`octo-commit`** — CK model changelogs take fragments (AB#10896, Feature AB#10891): a branch that changes a CK model
+  adds `changelog.d/AB<id>-<slug>.md` with a `target:` line naming the model's `CHANGELOG.md`;
+  `octo-ckc ValidateVersion --changelog` writes the fragments into the section of the declared version and deletes them
+  (new findings `OCTO-CK105`, `OCTO-CK106`, `OCTO-CK107`).
+
+- **`octo-commit`, `CLAUDE.md`** — changelog fragments instead of `## [Unreleased]` lines (AB#10897, Feature AB#10891):
+  story branches in `octo-claude-skills` and branches in `octo-claude-pm` add ONE file `changelog.d/AB<id>-<slug>.md`
+  (first line the section, then the entry) and never edit `CHANGELOG.md` or the version; the docs batch writes the
+  fragments into its version section and deletes them, so two story branches of one batch no longer conflict in
+  `CHANGELOG.md`. `octo-commit` names the fragment way for both repositories and says that `octo-claude-biz` keeps its
+  per-PR version bumps.
+
+- **`octo-mcp`** — the aggregation tools of the MCP server are bounded by the engine's `RuntimeAggregationBound`
+  (AB#11256) instead of a count query of their own: new settings `DynamicTools:AggregationBound:MaxEntities` and
+  `DynamicTools:AggregationBound:MaxGroups`, error `ASSET1009`; `DynamicTools:MaxAggregationEntityCount` is a
+  deprecated alias.
+
+### Fixed
+
+- **`octo`, `octo-agent`, `octo-mcp`** — no skill promises a blueprint rollback or an automatic backup any more (AB#11093,
+  Feature AB#11092): the commands and the `-nb` flag it named do not exist in `octo-cli`. The skills now say that a blueprint
+  update cannot be undone, that the way back is a `Dump` before the update and a `Restore`, and that everything written after
+  the dump is lost. The history modes match the code (`Initial`, `Update`, `Migration`, `ReApply`).
+
+- **Name inventory refresh** — Sustain Feature of the quarter in force (AB#11371, Feature AB#5956):
+  `scripts/refresh_name_inventory.py` reads octo-claude-pm's `teams.json` → `sustain.quarters` (one entry per quarter
+  with its first day `from`) and files drift Bugs and failure comments under the Sustain Features of the entry in force
+  on the run date (UTC), never under a quarter that has not started; the flat `sustain.features` of an older plugin is
+  still read. Tests: `tests/test_refresh_name_inventory.py` (last day of a quarter, first day of the next, before the
+  first quarter, the old shape).
+
 ## [0.28.32] — 2026-12-16
 
 ### Added
