@@ -109,9 +109,30 @@ def plugin_version_key(path: str) -> tuple[int, ...]:
     return tuple(int(x) if x.isdigit() else -1 for x in part.split("."))
 
 
-def owner_targets(teams: dict) -> dict[str, dict]:
-    """Map PO agent name (e.g. 'Thor') to its team's Sustain Feature and area path."""
-    features = teams.get("sustain", {}).get("features", {})
+def sustain_features(teams: dict, date: str) -> dict:
+    """The Sustain Features (part key -> id) of the quarter in force on `date` (YYYY-MM-DD, UTC).
+
+    octo-claude-pm's teams.json lists `sustain.quarters`, one entry per quarter with its first day `from`; the entry in
+    force is the one with the latest `from` not after `date`, so a quarter entered ahead never takes effect early
+    (AB#11371). An older plugin's flat `sustain.features` is read as it is. Nothing in force or unreadable: {}."""
+    sustain = teams.get("sustain") or {}
+    quarters = sustain.get("quarters")
+    if quarters is None:
+        features = sustain.get("features")
+        return features if isinstance(features, dict) else {}
+    found, found_from = {}, ""
+    for q in quarters if isinstance(quarters, list) else []:
+        start = q.get("from") if isinstance(q, dict) else None
+        if (isinstance(start, str) and re.fullmatch(r"\d{4}-\d{2}-\d{2}", start) and start <= date
+                and start > found_from and isinstance(q.get("features"), dict)):
+            found, found_from = q["features"], start
+    return found
+
+
+def owner_targets(teams: dict, date: str | None = None) -> dict[str, dict]:
+    """Map PO agent name (e.g. 'Thor') to its team's Sustain Feature (quarter in force on `date`, default today UTC)
+    and area path."""
+    features = sustain_features(teams, date or _dt.datetime.now(_dt.timezone.utc).date().isoformat())
     targets = {}
     for team in teams.get("teams", []):
         match = re.search(r"\((\w+)\)", team.get("productOwnerAgent", ""))
@@ -453,7 +474,7 @@ def run(args, boards=None) -> int:
             )
             baselined = {pathlib.PurePosixPath(f.file).parts[1] for f in raw}
             owners = check_skill_drift.load_owners(skills_root / "OWNERS")
-            log = file_findings(boards, [f.__dict__ for f in findings], owners, owner_targets(teams),
+            log = file_findings(boards, [f.__dict__ for f in findings], owners, owner_targets(teams, date),
                                 sorted(counts), date, baselined)
             for line in log:
                 print(line)
@@ -471,7 +492,7 @@ def run(args, boards=None) -> int:
             reason = f"unexpected {type(exc).__name__}"
         message = f"{COMMENT_PREFIX} {date}: the weekly skill name inventory refresh failed: {reason}"
         print(message, file=sys.stderr)
-        ops = teams.get("sustain", {}).get("features", {}).get("ops")
+        ops = sustain_features(teams, date).get("ops")
         if boards is not None and ops:
             try:
                 boards.comment(int(ops), message)

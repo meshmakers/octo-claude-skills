@@ -160,6 +160,12 @@ class RefreshTest(unittest.TestCase):
         self.assertIn("refresh failed", text)
         self.assertIn("required source repositories missing: octo-tools", text)
 
+    def test_failed_run_comments_on_the_ops_feature_of_the_quarter_of_the_run_date(self):
+        shutil.rmtree(self.src / "octo-tools")
+        code, log = self.run_refresh("2026-04-01")
+        self.assertEqual(code, 3)
+        self.assertEqual([item for item, _ in self.boards.comments], [204])
+
     def test_missing_node_repository_fails_instead_of_dropping_its_names(self):
         shutil.rmtree(self.src / "octo-mesh-demo")
         code, log = self.run_refresh("2026-01-12")
@@ -220,9 +226,24 @@ class RefreshTest(unittest.TestCase):
 
     def test_owner_targets_read_from_teams_json(self):
         teams = json.loads((FIXTURES / "teams.json").read_text())
-        targets = refresh.owner_targets(teams)
+        targets = refresh.owner_targets(teams, "2026-01-12")
         self.assertEqual(targets["Thor"]["feature"], 101)
         self.assertEqual(targets["Heimdall"]["areaPath"], "Fixture\\Ops")
+
+    def test_owner_targets_follow_the_quarter_in_force(self):
+        # AB#11371: the entry with the latest `from` not after the run date wins, never a quarter that starts later
+        teams = json.loads((FIXTURES / "teams.json").read_text())
+        self.assertEqual(refresh.owner_targets(teams, "2026-03-31")["Heimdall"]["feature"], 104)
+        self.assertEqual(refresh.owner_targets(teams, "2026-04-01")["Heimdall"]["feature"], 204)
+        self.assertEqual(refresh.owner_targets(teams, "2026-04-01")["Thor"]["feature"], 201)
+        self.assertEqual(refresh.owner_targets(teams, "2025-12-31"), {})
+        self.assertEqual(refresh.sustain_features(teams, "2026-06-30"), {"core": 201, "ops": 204})
+
+    def test_owner_targets_read_the_flat_shape_of_an_older_plugin(self):
+        teams = json.loads((FIXTURES / "teams.json").read_text())
+        teams["sustain"] = {"features": {"core": 7, "ops": 9}}
+        self.assertEqual(refresh.owner_targets(teams, "2026-04-01")["Heimdall"]["feature"], 9)
+        self.assertEqual(refresh.sustain_features({"sustain": {"quarters": "x"}}, "2026-04-01"), {})
 
 
 class RefreshBranchTest(unittest.TestCase):
