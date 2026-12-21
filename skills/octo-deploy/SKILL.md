@@ -85,6 +85,12 @@ octo-bpm -c publish -p ./blueprint/<Name>/<version> -c PrivateGitHubBlueprintCat
 docker push <registry>/meshmakers/<app>:<tag>
 ```
 
+**A premature publish** can be withdrawn: `octo-ckc -c Unpublish -m <model> -ve <version> -cn <catalog>`
+is a dry run (shows the dependents that block it); `-f` applies, and the public catalog also needs
+`-rs "<reason>"`. The version number is burned (never publishable again), so the fix is the next free
+number. Withdrawing from a shared catalog needs the developer's explicit go. Details: the
+documentation page "Versioning rules" (Construction Kits), section "Withdrawing a published version".
+
 `octo-ckc`/`octo-bpm` are the CK and blueprint CLIs of `octo-construction-kit-engine`,
 not on PATH by default. <!-- developer-machine -->(on a developer machine: the build output `bin/DebugL/net10.0/` of that repository)<!-- /developer-machine --> The pushed image tag must equal the tag
 pinned in the seed's ValuesYaml — verify before pushing.
