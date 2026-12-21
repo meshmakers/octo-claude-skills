@@ -2,6 +2,16 @@
 
 All notable changes to the octo-claude-skills plugin. Format loosely follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [0.28.34] — 2026-12-21
+
+### Added
+
+- **`octo-deploy`** — pointer to `octo-ckc -c Unpublish` (AB#5433): a premature CK model publish can be withdrawn (dry run by default, dependents block it, the version number is burned, `-f` applies, the public catalog also needs a reason `-rs`).
+
+### Security
+
+- **`pipeline-expert`** — MCP server allow-list of the mesh adapter (AB#11165): `references/node-reference-mesh.md` says that `McpToolCall@1`, `LlmQuery@1` and `AnthropicAiQuery@1` send a service-account or delegated token only to an MCP server on the adapter's allow-list `OCTO_ADAPTER__MCPSERVERALLOWLIST` (chart value `mcpServerAllowList`, set only by the cluster value `operator.mcpServerAllowList` of the communication operator), which is empty by default. `McpToolCall@1` now requires `aiConfigurationName`, refuses a node `mcpServerUrl` and runs only as a service account the pipeline links with `Uses`; until a cluster lists its MCP service it fails closed (the shipped System.Ai.Knowledge pipelines included), and the LLM nodes run without MCP tools.
+
 ## [0.28.33] — 2026-12-18
 
 ### Changed
