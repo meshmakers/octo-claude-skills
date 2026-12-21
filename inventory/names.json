@@ -899,6 +899,9 @@
   "Get-OctoProcessesUnderFolder": [
    "path"
   ],
+  "Get-OctoPublishFiles": [
+   "outputPath"
+  ],
   "Get-OctoRangePackageCaches": [
    "laneSettings"
   ],
@@ -1647,14 +1650,20 @@
    "DryRun",
    "Json",
    "laneIsolation",
+   "logFile",
+   "outputPath",
+   "project",
    "publishParameters",
    "repositoryPath"
   ],
   "Invoke-PublishCore": [
    "configuration",
    "Json",
+   "logFile",
+   "outputPath",
    "publishParameters",
-   "repositoryPath"
+   "repositoryPath",
+   "target"
   ],
   "Invoke-StarOrgRepos": [
    "DryRun",
@@ -2025,6 +2034,11 @@
   "Resolve-OctoPesterFileSelection": [
    "directory",
    "filter"
+  ],
+  "Resolve-OctoPublishTarget": [
+   "outputPath",
+   "project",
+   "repositoryPath"
   ],
   "Resolve-OctoRepoPathOverrides": [
    "branchRootPath",
@@ -2871,7 +2885,7 @@
  "excludeRepos": [
   "octo-mesh-deployment"
  ],
- "generated": "2026-12-14",
+ "generated": "2026-12-21",
  "nodes": {
   "AggregateConsumptionRecord": [
    1
@@ -3496,6 +3510,14 @@
  },
  "octoCli": {
   "commands": {
+   "AcknowledgeAgentSessionMessage": [
+    "--message",
+    "--session",
+    "--state",
+    "-m",
+    "-s",
+    "-st"
+   ],
    "ActivateArchive": [
     "--identifier",
     "-id"
@@ -3770,6 +3792,14 @@
     "--yes",
     "-tid",
     "-y"
+   ],
+   "ComparePipelineState": [
+    "--allowEmpty",
+    "--file",
+    "--sourceTenant",
+    "-ae",
+    "-f",
+    "-st"
    ],
    "Config": [
     "--aiServicesUri",
@@ -4155,6 +4185,22 @@
    "EnableCommunication": [],
    "EnableReporting": [],
    "EnableStreamData": [],
+   "EnrolAgentHost": [
+    "--client-file",
+    "--code",
+    "--host-id",
+    "--keychain",
+    "--kind",
+    "--plugin-version",
+    "--workstation",
+    "-cf",
+    "-hid",
+    "-k",
+    "-kc",
+    "-otc",
+    "-pv",
+    "-w"
+   ],
    "ExecutePipeline": [
     "--identifier",
     "--inputFile",
@@ -4234,6 +4280,15 @@
    "GetAdminProvisioningMappings": [
     "--targetTenantId",
     "-ttid"
+   ],
+   "GetAgentHostStatus": [],
+   "GetAgentSessionHandover": [
+    "--feature",
+    "-f"
+   ],
+   "GetAgentSessionInbox": [
+    "--session",
+    "-s"
    ],
    "GetAgents": [
     "--agent",
@@ -4455,6 +4510,10 @@
     "-r",
     "-w"
    ],
+   "InstallAgentHostService": [
+    "--print",
+    "-p"
+   ],
    "InstallBlueprint": [
     "--blueprintId",
     "--child-tenant-id",
@@ -4633,6 +4692,10 @@
     "--claudePath",
     "-cp"
    ],
+   "RemoveAgentHost": [
+    "--yes",
+    "-y"
+   ],
    "RemoveClientFromGroup": [
     "--clientId",
     "--identifier",
@@ -4690,6 +4753,44 @@
     "-j",
     "-w",
     "-y"
+   ],
+   "ReportAgentSession": [
+    "--agent-type",
+    "--attach-ref",
+    "--dedup-window",
+    "--feature",
+    "--hook",
+    "--hook-timeout",
+    "--lane",
+    "--pending-permissions",
+    "--permission-answer",
+    "--permission-tool-use-id",
+    "--plugin-version",
+    "--pr",
+    "--session",
+    "--session-name",
+    "--state",
+    "--status",
+    "--step",
+    "--workstation",
+    "-ar",
+    "-at",
+    "-dw",
+    "-f",
+    "-hk",
+    "-ht",
+    "-l",
+    "-pa",
+    "-pp",
+    "-pr",
+    "-pt",
+    "-pv",
+    "-s",
+    "-sn",
+    "-sp",
+    "-ss",
+    "-st",
+    "-w"
    ],
    "ReprotectSecrets": [
     "--all",
@@ -4797,9 +4898,21 @@
     "-id",
     "-y"
    ],
+   "RunAgentHostLive": [
+    "--socket-dir",
+    "-sd"
+   ],
    "RunFixupScripts": [
     "--wait",
     "-w"
+   ],
+   "SavePipelineState": [
+    "--allowEmpty",
+    "--file",
+    "--overwrite",
+    "-ae",
+    "-f",
+    "-o"
    ],
    "SecretStatus": [
     "--all",
@@ -4809,6 +4922,24 @@
     "-j",
     "-tid"
    ],
+   "SendAgentHostHeartbeat": [
+    "--client-file",
+    "--disk-path",
+    "--plugin-version",
+    "-cf",
+    "-dp",
+    "-pv"
+   ],
+   "ServeKnowledgeMcp": [
+    "--agent-type",
+    "--host",
+    "--run-target",
+    "--session-id",
+    "-at",
+    "-ho",
+    "-rt",
+    "-sid"
+   ],
    "SetAgentHostTranscriptPublishing": [
     "--off",
     "--on",
@@ -4816,6 +4947,20 @@
     "-off",
     "-on",
     "-w"
+   ],
+   "SetAgentSessionHandover": [
+    "--branch",
+    "--feature",
+    "--lane",
+    "--next",
+    "--session",
+    "--work-item",
+    "-b",
+    "-f",
+    "-l",
+    "-n",
+    "-s",
+    "-wi"
    ],
    "SetAiSpendCap": [
     "--capMonthlyEur",
@@ -4929,6 +5074,7 @@
     "-ag",
     "-id"
    ],
+   "UninstallAgentHostService": [],
    "UninstallBlueprint": [
     "--blueprintName",
     "--cascade",
@@ -5331,9 +5477,11 @@
     "c4b34f7903a58767",
     "c8beff7a9d061d2f",
     "d212e9f5cb3e5c9a",
+    "d4db25e382113710",
     "d658c6b87b3f21f1",
     "d79011a69926a16b",
     "dbff76e63ddf0c09",
+    "dd09b2a06be8a310",
     "dd2943144beda310",
     "e225b260e11f89b9",
     "e3ba9a49d89baa81",
@@ -5655,6 +5803,7 @@
     "6c837f8459d4be98",
     "6f37d60a9f68bc97",
     "760f538b2ffcc572",
+    "800ed8123d48667e",
     "8b4476de6a9550ed",
     "92ffaa6c302e0262",
     "9ff13f48a444b20f",
@@ -5837,7 +5986,8 @@
    "agentsMd": false,
    "claudeMd": true,
    "docHashes": [
-    "7449f8fe5cdaea71"
+    "7449f8fe5cdaea71",
+    "a0423e4ebc3db7d9"
    ]
   },
   "octo-platform-services": {
