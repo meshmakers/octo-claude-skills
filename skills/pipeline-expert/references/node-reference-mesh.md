@@ -1971,6 +1971,56 @@ Shipped by the **Zenon Adapter** (`octo-plug-zenon`), config records under `src/
 **SetZenonDynamicProperty@1** — Write a dynamic-property value (with type coercion). **Mutating.**
 - `projectIdOrNamePath` (default `projectIdOrName`), `pathPath` (default `path`), `typePath` (default `type`), `valuePath` (default `value`)
 
+### Modbus Nodes
+
+Shipped by the **Modbus Adapter** (`octo-plug-modbus`), node classes under `src/Communication.Plugs.Modbus/Nodes/`,
+configuration records under `src/Communication.Plugs.Modbus/Configuration/` (`V2/` for @2). Full reference:
+octo-documentation `technologyGuide/communication/dataFlows/nodes/extract/readModbusRegister_2.md`.
+
+**ReadModbusRegister@1** — legacy: `serverConfigurations` (each `server`, `timeStampPath`, `mappings` of
+`register`/`valueType`/`registerType`). Kept unchanged; new pipelines use @2.
+
+**ReadModbusRegister@2** — reads holding/input registers from Modbus TCP devices and writes decoded, scaled values
+to `<device targetPath>.<point name>` (time of the read to `timeStampPath`, default `$.timestamp`).
+- Node: `devices` (required), `continueOnDeviceError` (default `false`: the first unreadable device fails the run;
+  `true`: other devices are still read and a status list goes to `deviceStatusPath`, default `$.modbusDeviceStatus`,
+  entries `name`, `host`, `port`, `unitId`, `status` `ok`/`error`, `error`)
+- Device: `host` (required), `name`, `port` (502), `unitId` (1), `profile` + `profilePoints` (subset) and/or inline
+  `points` (an inline point with a profile point's name replaces it), `addressBase` (`1` for 1-based manual addresses
+  like 40001), `addressOffset` (added to every address, e.g. `174` for SolarEdge meter 2), `targetPath` (`$`),
+  `maxBlockSize` (125), `maxGap` (0), `timeoutMs` (3000, also covers connecting and `connectDelayMs`), `retries` (1),
+  `connectDelayMs` (0), `wordOrder`/`byteOrder` (`big`), `notImplemented`/`notImplementedValues`, `documentMode`,
+  `targetValueWriteMode`
+- Point: `name`, `address` (required, decimal or `0x…`), `registerType` (`holding` | `input`), `dataType` (`u16`
+  default, `i16`, `u32`, `i32`, `u64`, `i64`, `f32`, `f64`, `string` + `length`, SunSpec `acc32`, `acc64`, `sunssf`),
+  `wordOrder`, `byteOrder`, `scale`/`offset` or `scaleFactorRegister` (SunSpec exponent, read in the same run),
+  `unit`, `notImplemented` (`sunspec` | `none`), `notImplementedValues`
+- Shipped profiles: `huawei-sun2000`, `solaredge-inverter` (port 1502), `solaredge-meter`, `solaredge-battery`
+  (`huawei-sun2000` and `solaredge-battery` carry unverified assumptions). Own profiles: YAML files in the directory
+  of `OCTO_MODBUS__PROFILEDIRECTORY`, in Helm via the chart value `modbusProfiles` (ConfigMap).
+- One TCP connection per host and port, shared by every unit ID, device entry and run (single-connection devices
+  such as a SolarEdge inverter serving inverter, meter and battery). Configuration errors are reported before any
+  device is contacted; read errors name device, register range and cause (timeout, connection refused, Modbus
+  exception code). "Not implemented" values, NaN and infinity become `null` with a warning.
+
+```yaml
+- type: ReadModbusRegister@2
+  continueOnDeviceError: true
+  devices:
+    - name: huawei
+      host: 192.168.10.20
+      profile: huawei-sun2000
+      profilePoints: [activePower, totalYield]
+      targetPath: $.huawei
+    - name: heat-meter
+      host: 192.168.10.40
+      unitId: 7
+      targetPath: $.heat
+      points:
+        - { name: flowTemperature, registerType: input, address: 0x0010, dataType: f32, wordOrder: little }
+        - { name: energy, registerType: input, address: 0x0020, dataType: u32, scale: 0.001 }
+```
+
 ### EDA Energy Nodes (external adapter — not in this monorepo, cannot be verified locally)
 
 > **`EdaParseMessage@1`, `EdaStartProcess@1`, `ExtractProcesses@1`, `AggregateConsumptionRecord@1`, `FilterEnergyData@1`, `SearchExistingEnergyQuantities@1` ship in a separate EDA adapter repo (`octo-adapter-eda`) that is NOT checked out in this monorepo.** Their property names and behavior cannot be confirmed against source here. The shape below is from pipeline-examples.md usage only — verify against the EDA adapter's `pipeline-schema.json` or source before relying on it.
