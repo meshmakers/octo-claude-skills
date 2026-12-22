@@ -2885,7 +2885,7 @@
  "excludeRepos": [
   "octo-mesh-deployment"
  ],
- "generated": "2026-12-21",
+ "generated": "2026-12-22",
  "nodes": {
   "AggregateConsumptionRecord": [
    1
@@ -2943,6 +2943,9 @@
    1
   ],
   "Concat": [
+   1
+  ],
+  "ConfirmDurableEntry": [
    1
   ],
   "ConvertDataType": [
@@ -3156,6 +3159,9 @@
   "GetAssociationTargets": [
    1
   ],
+  "GetDurableEntry": [
+   1
+  ],
   "GetFileSystemContent": [
    1
   ],
@@ -3324,14 +3330,21 @@
   "Project": [
    1
   ],
+  "PutDurableEntry": [
+   1
+  ],
   "QueryResultToMarkdownTable": [
    1
   ],
   "ReadCSVFile": [
    1
   ],
-  "ReadModbusRegister": [
+  "ReadDurableEntries": [
    1
+  ],
+  "ReadModbusRegister": [
+   1,
+   2
   ],
   "ReadZenonAmlMessages": [
    1
@@ -4379,6 +4392,14 @@
    ],
    "GetGroups": [],
    "GetIdentityProviders": [],
+   "GetIndexUpgradeState": [
+    "--all",
+    "--json",
+    "--tenantId",
+    "-all",
+    "-j",
+    "-tid"
+   ],
    "GetLatestPipelineExecution": [
     "--identifier",
     "--json",
@@ -5034,6 +5055,10 @@
     "-ps",
     "-tid"
    ],
+   "StartIndexUpgrade": [
+    "--tenantId",
+    "-tid"
+   ],
    "SwitchServiceAccountsToImpersonation": [
     "--apply",
     "--json",
@@ -5450,6 +5475,7 @@
     "4fa674c868733622",
     "51e9254c073be7d9",
     "53564b8822221b7e",
+    "54f04402f908a9ab",
     "554abd7f5a331fdc",
     "55ba6b75d993adb2",
     "56d9b00345c2297b",
