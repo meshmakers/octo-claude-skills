@@ -40,6 +40,9 @@
    "AcceptUnknownCrateVolumes",
    "ComposeFile"
   ],
+  "Assert-OctoMoveAllowed": [
+   "Refusals"
+  ],
   "Assert-OctoMsBuildPropertiesPerRepo": [
    "knownRepos",
    "msbuildPropertiesPerRepo"
@@ -139,6 +142,15 @@
   "ConvertFrom-FrontmatterValue": [
    "Raw"
   ],
+  "ConvertFrom-OctoDockerPort": [
+   "Text"
+  ],
+  "ConvertFrom-OctoExcludedPortRange": [
+   "Text"
+  ],
+  "ConvertFrom-OctoMoveLsof": [
+   "Text"
+  ],
   "ConvertFrom-OctoOverlayOutput": [
    "output"
   ],
@@ -184,6 +196,9 @@
   ],
   "ConvertTo-OctoDevStackWindowsArgument": [
    "Argument"
+  ],
+  "ConvertTo-OctoKindLanConfig": [
+   "Text"
   ],
   "ConvertTo-OctoMsBuildPropertyArgs": [
    "properties"
@@ -235,6 +250,12 @@
    "modifiedSince",
    "nugetPath",
    "onlyChanged"
+  ],
+  "Copy-OctoMoveVolume": [
+   "From",
+   "Image",
+   "Name",
+   "To"
   ],
   "Copy-OctoPackageFileAtomic": [
    "source",
@@ -304,6 +325,10 @@
    "Marker",
    "Text"
   ],
+  "Find-OctoCkcPublished": [
+   "exeName",
+   "root"
+  ],
   "Find-OctoLaneRoot": [
    "path"
   ],
@@ -337,6 +362,9 @@
   ],
   "Format-OctoForeignCheckout": [
    "checkout"
+  ],
+  "Format-OctoMoveSize": [
+   "Bytes"
   ],
   "Format-OctoTestDuration": [
    "seconds"
@@ -545,6 +573,11 @@
    "repoNames"
   ],
   "Get-OctoCkRemoteCacheFiles": [],
+  "Get-OctoCliFailureText": [
+   "ExitCode",
+   "Output",
+   "Step"
+  ],
   "Get-OctoCliVersionInfo": [],
   "Get-OctoCommandExecutableName": [
    "command"
@@ -576,12 +609,18 @@
    "CrateHttpUri"
   ],
   "Get-OctoDevInstanceSecretKey": [],
+  "Get-OctoDevStackDaemonRuntime": [
+   "Dll"
+  ],
   "Get-OctoDevStackDaemonStatus": [
    "Port"
   ],
   "Get-OctoDevStackDefaultPath": [],
   "Get-OctoDevStackDllFromCommandLine": [
    "CommandLine"
+  ],
+  "Get-OctoDevStackDotnetOwnRoots": [
+   "Dotnet"
   ],
   "Get-OctoDevStackHealth": [
    "Port"
@@ -594,6 +633,7 @@
   "Get-OctoDevStackLaunchAgentPlist": [
    "Dll",
    "Dotnet",
+   "DotnetRoot",
    "Label",
    "PathValue",
    "RepoPath",
@@ -623,6 +663,17 @@
   "Get-OctoDevStackRestartCheck": [
    "Port"
   ],
+  "Get-OctoDevStackRootRuntime": [
+   "Root",
+   "Runtime"
+  ],
+  "Get-OctoDevStackServiceDotnet": [],
+  "Get-OctoDevStackServiceDotnetRoot": [
+   "CandidateRoots",
+   "Dll",
+   "Dotnet",
+   "ShellDotnetRoot"
+  ],
   "Get-OctoDevStackServicePathValue": [
    "PathValue"
   ],
@@ -632,6 +683,9 @@
   ],
   "Get-OctoDevStackServiceRepoPath": [
    "Definition"
+  ],
+  "Get-OctoDevStackServiceStablePath": [
+   "Path"
   ],
   "Get-OctoDevStackServiceState": [
    "Port"
@@ -644,6 +698,7 @@
   "Get-OctoDevStackSystemdUnit": [
    "Dll",
    "Dotnet",
+   "DotnetRoot",
    "RepoPath",
    "StatePath",
    "ToolsPath",
@@ -798,6 +853,21 @@
   "Get-OctoJobHostState": [
    "JobHost"
   ],
+  "Get-OctoKindFixedApiPort": [
+   "ConfigPath"
+  ],
+  "Get-OctoKindHostPortReport": [
+   "ClusterName",
+   "DockerPortText",
+   "FixedApiPort",
+   "InspectJson",
+   "NetshText"
+  ],
+  "Get-OctoKindHostPortStatus": [
+   "ClusterName",
+   "TimeoutSeconds",
+   "Windows"
+  ],
   "Get-OctoKubernetesS3RelayAction": [
    "ClusterName",
    "ExpectedAddress",
@@ -837,6 +907,72 @@
    "StartTimeUtc"
   ],
   "Get-OctoMainRepoNames": [],
+  "Get-OctoMoveClient": [
+   "Ports"
+  ],
+  "Get-OctoMoveCommand": [
+   "ApiPort",
+   "ClusterName",
+   "KubeconfigPath",
+   "Undo"
+  ],
+  "Get-OctoMoveContainer": [
+   "Name"
+  ],
+  "Get-OctoMoveCreateArguments": [
+   "ApiPort",
+   "BaseImage",
+   "Container",
+   "Image",
+   "Name",
+   "Volume"
+  ],
+  "Get-OctoMoveDaemonStack": [],
+  "Get-OctoMoveHostDrive": [],
+  "Get-OctoMoveKubeServer": [
+   "ClusterName",
+   "KubeconfigPath"
+  ],
+  "Get-OctoMoveKubeconfigArguments": [
+   "KubeconfigPath"
+  ],
+  "Get-OctoMoveListener": [
+   "Port"
+  ],
+  "Get-OctoMoveLostSetting": [
+   "New",
+   "Old"
+  ],
+  "Get-OctoMoveNames": [
+   "ClusterName"
+  ],
+  "Get-OctoMovePortBinding": [
+   "ApiPort",
+   "Container"
+  ],
+  "Get-OctoMovePortHolder": [
+   "OwnName",
+   "Port"
+  ],
+  "Get-OctoMoveProcessName": [
+   "Id"
+  ],
+  "Get-OctoMoveReplica": [
+   "Node"
+  ],
+  "Get-OctoMoveRunningStack": [
+   "Container"
+  ],
+  "Get-OctoMoveSpace": [
+   "Container"
+  ],
+  "Get-OctoMoveState": [
+   "Keeper"
+  ],
+  "Get-OctoMoveVolumeSummary": [
+   "Image",
+   "Volume"
+  ],
   "Get-OctoMsBuildPropertiesHash": [
    "properties"
   ],
@@ -854,6 +990,10 @@
   ],
   "Get-OctoNpmWorkspace": [
    "path"
+  ],
+  "Get-OctoOtherTestMarkers": [
+   "limit",
+   "repositoryPath"
   ],
   "Get-OctoPackageCacheSeedSource": [
    "basePath"
@@ -1085,6 +1225,19 @@
    "repositoryRoot"
   ],
   "Get-OctoTestUtcNow": [],
+  "Get-OctoToolRepoBuildRefusal": [
+   "environmentPath",
+   "name",
+   "path",
+   "protectedPaths"
+  ],
+  "Get-OctoToolRepoProtectedPaths": [
+   "basePath",
+   "name"
+  ],
+  "Get-OctoToolRepoSolution": [
+   "path"
+  ],
   "Get-OctoToolsConfig": [
    "Force"
   ],
@@ -1560,6 +1713,21 @@
    "module",
    "name"
   ],
+  "Invoke-OctoMoveDocker": [
+   "Arguments",
+   "TimeoutSeconds",
+   "What"
+  ],
+  "Invoke-OctoMoveNative": [
+   "Arguments",
+   "FilePath",
+   "TimeoutSeconds"
+  ],
+  "Invoke-OctoMoveNodeKubectl": [
+   "Arguments",
+   "Node",
+   "TimeoutSeconds"
+  ],
   "Invoke-OctoNpm": [
    "npmArgs"
   ],
@@ -1634,6 +1802,10 @@
    "wslDistro",
    "wslProject"
   ],
+  "Invoke-OctoToolSolutionBuild": [
+   "logFile",
+   "solutionPath"
+  ],
   "Invoke-OctoWslDotnetTest": [
    "arguments",
    "distro",
@@ -1702,6 +1874,13 @@
    "msbuildProperties",
    "msbuildPropertiesPerRepo",
    "repoName"
+  ],
+  "Move-OctoKubernetesApiPort": [
+   "ApiPort",
+   "ClusterName",
+   "Execute",
+   "KubeconfigPath",
+   "Undo"
   ],
   "New-AspNetDeveloperCertificate": [
    "CertificateName",
@@ -1933,6 +2112,10 @@
   "Remove-OctoJobHostIdentity": [
    "Job"
   ],
+  "Remove-OctoKubernetesMovedVolume": [
+   "ClusterName",
+   "NodeVolume"
+  ],
   "Remove-OctoKubernetesS3Relay": [
    "ClusterName"
   ],
@@ -2040,6 +2223,9 @@
    "project",
    "repositoryPath"
   ],
+  "Resolve-OctoRealPath": [
+   "path"
+  ],
   "Resolve-OctoRepoPathOverrides": [
    "branchRootPath",
    "noLaneWarning",
@@ -2143,6 +2329,16 @@
    "ClusterName",
    "Disable"
   ],
+  "Set-OctoMoveKubeServer": [
+   "ClusterName",
+   "KubeconfigPath",
+   "Server"
+  ],
+  "Set-OctoMoveReplica": [
+   "Name",
+   "Node",
+   "Replicas"
+  ],
   "Set-OctoOwnerOnlyAccess": [
    "directory",
    "path"
@@ -2228,6 +2424,17 @@
    "AcceptUnknownCrateVolumes",
    "Json"
   ],
+  "Start-OctoMove": [
+   "ApiPort",
+   "ClusterName",
+   "Execute",
+   "KubeconfigPath"
+  ],
+  "Start-OctoMoveDatabase": [
+   "Node",
+   "Replicas",
+   "TimeoutSeconds"
+  ],
   "Start-OctoRepoBuildJob": [
    "configuration",
    "entry",
@@ -2279,6 +2486,14 @@
    "Name",
    "ProcessId",
    "StartTimeUtc"
+  ],
+  "Stop-OctoMoveDatabase": [
+   "Node",
+   "Replicas",
+   "TimeoutSeconds"
+  ],
+  "Stop-OctoMoveNode": [
+   "Name"
   ],
   "Stop-OctoOrphanedServiceProcess": [
    "JobHost",
@@ -2534,6 +2749,9 @@
    "NoStore"
   ],
   "Test-OctoKillDotnetWindows": [],
+  "Test-OctoKindHostPortsForwarded": [
+   "HostPorts"
+  ],
   "Test-OctoKindInfraRunning": [],
   "Test-OctoKubernetesS3Store": [
    "ClusterName",
@@ -2548,6 +2766,14 @@
   ],
   "Test-OctoLocalPortOpen": [
    "port"
+  ],
+  "Test-OctoMovePortBindable": [
+   "Port"
+  ],
+  "Test-OctoMoveResult": [
+   "ClusterName",
+   "HasKubeEntry",
+   "KubeconfigPath"
   ],
   "Test-OctoNodeHasImage": [
    "Node",
@@ -2675,6 +2901,11 @@
    "created",
    "environmentPath"
   ],
+  "Undo-OctoMove": [
+   "ClusterName",
+   "Execute",
+   "KubeconfigPath"
+  ],
   "Uninstall-OctoDevStackDaemonService": [
    "Json",
    "Path"
@@ -2741,6 +2972,10 @@
   "Wait-OctoDevStackNewDaemon": [
    "Port",
    "PreviousPid",
+   "TimeoutSeconds"
+  ],
+  "Wait-OctoMoveNode": [
+   "Node",
    "TimeoutSeconds"
   ],
   "Wait-OctoServicePort": [
@@ -2848,6 +3083,25 @@
    "Json",
    "repositoryPath"
   ],
+  "Write-OctoMoveLeftover": [
+   "ClusterName",
+   "Live"
+  ],
+  "Write-OctoMovePlan": [
+   "Plan"
+  ],
+  "Write-OctoMoveUnfinished": [
+   "Names",
+   "State",
+   "Undo",
+   "UndoCommand"
+  ],
+  "Write-OctoMoveVolume": [
+   "End",
+   "Names",
+   "State",
+   "UndoCommand"
+  ],
   "Write-OctoPackageCacheSeedSummary": [
    "report"
   ],
@@ -2885,7 +3139,7 @@
  "excludeRepos": [
   "octo-mesh-deployment"
  ],
- "generated": "2026-12-21",
+ "generated": "2026-12-28",
  "nodes": {
   "AggregateConsumptionRecord": [
    1
@@ -2943,6 +3197,9 @@
    1
   ],
   "Concat": [
+   1
+  ],
+  "ConfirmDurableEntry": [
    1
   ],
   "ConvertDataType": [
@@ -3156,6 +3413,9 @@
   "GetAssociationTargets": [
    1
   ],
+  "GetDurableEntry": [
+   1
+  ],
   "GetFileSystemContent": [
    1
   ],
@@ -3324,14 +3584,21 @@
   "Project": [
    1
   ],
+  "PutDurableEntry": [
+   1
+  ],
   "QueryResultToMarkdownTable": [
    1
   ],
   "ReadCSVFile": [
    1
   ],
-  "ReadModbusRegister": [
+  "ReadDurableEntries": [
    1
+  ],
+  "ReadModbusRegister": [
+   1,
+   2
   ],
   "ReadZenonAmlMessages": [
    1
@@ -4379,6 +4646,14 @@
    ],
    "GetGroups": [],
    "GetIdentityProviders": [],
+   "GetIndexUpgradeState": [
+    "--all",
+    "--json",
+    "--tenantId",
+    "-all",
+    "-j",
+    "-tid"
+   ],
    "GetLatestPipelineExecution": [
     "--identifier",
     "--json",
@@ -5034,6 +5309,10 @@
     "-ps",
     "-tid"
    ],
+   "StartIndexUpgrade": [
+    "--tenantId",
+    "-tid"
+   ],
    "SwitchServiceAccountsToImpersonation": [
     "--apply",
     "--json",
@@ -5450,6 +5729,7 @@
     "4fa674c868733622",
     "51e9254c073be7d9",
     "53564b8822221b7e",
+    "54f04402f908a9ab",
     "554abd7f5a331fdc",
     "55ba6b75d993adb2",
     "56d9b00345c2297b",
@@ -5711,6 +5991,7 @@
     "6348e35166a06c7c",
     "6f541657715e3abe",
     "8cd315f1d9960d5c",
+    "cb101cb0a53d3ece",
     "db618405384d9ab2",
     "e0701a96446852c1",
     "fcdbfe95e47efd6b"
