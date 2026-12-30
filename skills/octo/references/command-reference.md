@@ -1215,11 +1215,11 @@ octo-cli -c GetIndexStates [-m <modelName>] [-t <ckTypeId>] [-all] [-j]
 | Flag | Long | Description | Required |
 |---|---|---|---|
 | `-m` | `modelName` | Only this model, name **without version**, case-sensitive (e.g. `Energy`) | No |
-| `-t` | `ckTypeId` | Only this type, without versions (e.g. `Energy/MeteringPoint`) | No |
+| `-t` | `ckTypeId` | Only this type, without the model version (e.g. `Energy/MeteringPoint`) | No |
 | `-all` | `all` | List every declared index, also the applied ones | No |
 | `-j` | `json` | One JSON object with the counts, `allCollectionsRead` and `items` | No |
 
-- **Exit codes:** `0` nothing found; `-14` at least one index failed or missing; `-15` none known to be, but a collection could not be read; `-5` no type was checked (misspelled name, a name with a version, or no `Available` model); `-3` refused, or the asset repository is too old. Linux and macOS shells show `-14` as 242 and `-15` as 241, Git Bash on Windows shows 127 for every negative code (use the JSON there).
+- **Exit codes:** `0` nothing found; `-14` at least one index failed or missing; `-15` none known to be, but a collection could not be read; `-5` no type was checked (misspelled name, a model name with a version, or no `Available` model); `-3` refused, or the asset repository is too old. Linux and macOS shells show `-14` as 242 and `-15` as 241, Git Bash on Windows shows 127 for every negative code (use the JSON there).
 - **Fine only when** `failedCount` and `missingCount` are 0 **and** `allCollectionsRead` is `true`.
 - **Repair:** clean the duplicates first when a unique index failed, then import a **new version** of the model (raising the version is enough). Importing the installed version again (also with `forceBreakingUpdate`), `ClearCache`, a service restart or a blueprint reinstall builds no index. A service-managed model (`System`, `System.*`) cannot be imported by hand; its index needs a release of the owning service.
 - MCP: `get_ck_index_states`. Not the same as the upgrade of the paging indexes.
