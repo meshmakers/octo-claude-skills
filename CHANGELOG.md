@@ -2,6 +2,16 @@
 
 All notable changes to the octo-claude-skills plugin. Format loosely follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [0.28.35] — 2026-12-31
+
+### Added
+
+- `octo`: the command `GetIndexStates` (failed, missing and unknown indexes of the CK models of a tenant, exit codes, repair with a new model version) and the column INDEXES of `LibraryStatus`.
+
+- **`octo`** — command reference for `GetIndexUpgradeState` and `StartIndexUpgrade` (AB#9301): options, target tenant,
+  `-all`, JSON fields, exit codes and who may start while the build window is closed. It also says when a manual start on
+  a shared cluster is not allowed yet, and that a refused start does not mention a job that already runs.
+
 ## [0.28.34] — 2026-12-21
 
 ### Added
