@@ -1537,6 +1537,53 @@ octo-cli -c RunFixupScripts [-w]
 |---|---|---|---|
 | `-w` | `wait` | Wait for fixup scripts job to complete | No |
 
+### Paging Index Upgrade
+
+A tenant database can still hold paging indexes in the old form, for example after a restore of an old dump. `GetIndexUpgradeState` shows them, `StartIndexUpgrade` starts the job that rebuilds them. Both run the CK methods `System.Bot/TenantRepository.GetIndexUpgradeState-1` and `StartIndexUpgrade-1` in the tenant of the context, which needs **System.Bot 3.11.0 or newer** and a running bot service; the target tenant does not. There is no fallback to another API. They cover only the paging indexes, not every index a model declares.
+
+**Who reaches which tenant** (role `TenantManagement` in the tenant of the context):
+
+| Login | State | Start while the build window is open | Start while the build window is closed or switched off |
+|---|---|---|---|
+| User of the system tenant | Every tenant | Every tenant | Every tenant |
+| User of another tenant | Own tenant and direct children | Own tenant and direct children | Refused: `INDEX_UPGRADE_WINDOW_CLOSED` |
+| Client credentials or delegated token | Tenant of the context only | Tenant of the context only | Refused: `INDEX_UPGRADE_WINDOW_CLOSED` |
+
+Any other target is refused with `METHOD_FORBIDDEN`, whether the tenant exists or not.
+
+#### GetIndexUpgradeState
+Shows whether the paging indexes are upgraded, how the last upgrade ended and whether a job is pending or running. Read only.
+```
+octo-cli -c GetIndexUpgradeState [-tid <tenantId> | -all] [-j]
+```
+| Flag | Long | Description | Required |
+|---|---|---|---|
+| `-tid` | `tenantId` | Tenant to read (default: the tenant of the context); not together with `-all` | No |
+| `-all` | `all` | Every tenant of the installation (context of the system tenant), or the tenant of the context and its direct children (any other context) | No |
+| `-j` | `json` | Output the states as JSON | No |
+
+- **Reasons of a collection that is not upgraded:** `Managed` (the next upgrade changes it), `ModelNotAvailable` (no upgrade can change it until the named model is Available), `Orphaned` (no type uses the collection, no upgrade can change it), `Unknown` (the model data could not be read).
+- **0 of 0 collections** counts as upgraded, but means that the database is empty or missing, for example after a failed restore.
+- **`-all`** lists a tenant that cannot be read with its reason, reads the others all the same and then ends with exit -3. The text output of `-all` names only the collections that are not upgraded; the JSON output names all of them.
+- **`-j`** always prints an array, also for one tenant. Fields per tenant: `tenantId`, `notReadReason`, `isUpgraded`, `legacyIndexCount`, `jobId`, `jobState`, `lastRun` (`status`, `trigger`, `jobId`, `startedAt`, `endedAt`, `durationMs`, `error`, `warning`) and `collections` (`collectionName`, `isUpgraded`, `legacyIndexCount`, `upgradedIndexCount`, `legacyCategory`, `modelId`). Standard output carries only the answer, logs go to standard error. A refused call for one tenant prints nothing to standard output.
+- **Exit codes:** 0 read; -3 refused, not available, or at least one tenant of `-all` not read; -5 `-all` together with `-tid`.
+
+#### StartIndexUpgrade
+Starts the upgrade of one tenant at once, prints the job id and does not wait. Mutating: ask the user first.
+```
+octo-cli -c StartIndexUpgrade -tid <tenantId>
+```
+| Flag | Long | Description | Required |
+|---|---|---|---|
+| `-tid` | `tenantId` | Tenant to upgrade; must be named, also for the tenant of the context | Yes |
+
+> **Do not start by hand on a shared staging or production cluster** before an octo-mesh chart with the value `services.bot.indexUpgrade.maxConcurrent` is deployed there. Closing the build window does not stop a job started by hand; only the value 0 does, and an older chart cannot set it. The CLI cannot check this. The rebuild of a large collection slows down every tenant of the installation, so on a production installation get the same approval as for opening the build window.
+
+- **Follow the job** with `GetIndexUpgradeState -tid <tenantId>`; there is no `-w`.
+- **A job is already pending or running:** a caller who may start gets the id of that job and the note that no second job was created. While the build window is closed, everyone except a user of the system tenant gets `INDEX_UPGRADE_WINDOW_CLOSED` instead, **without a hint at the job** (the command help does not say this). The job is kept: check with `GetIndexUpgradeState` before you conclude that nothing runs.
+- **`INDEX_UPGRADE_SWITCHED_OFF`:** the installation runs with `maxConcurrent` 0. Nobody can start, not even a user of the system tenant; the state can still be read.
+- **Exit codes:** 0 started, or the existing job reported; -3 refused or not available (no job was created); -5 blank tenant id.
+
 ---
 
 ## Communication Services
