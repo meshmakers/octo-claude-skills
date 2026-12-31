@@ -151,6 +151,8 @@ Command-name + one-line purpose + safety type only. **For full flag detail, read
 | `ExportRtByQuery` | Export runtime entities by query → ZIP (`-f`, `-q`) | Read-only |
 | `ExportRtByDeepGraph` | Export by association graph → ZIP (`-f`, `-id`, `-t`) | Read-only |
 | `CreateFixupScript` | Create a fixup script | Mutating |
+| `GetIndexUpgradeState` | Are the paging indexes of a tenant upgraded, last run, pending or running job (`-tid` or `-all`, `-j`) | Read-only |
+| `StartIndexUpgrade` | Start the paging-index upgrade of one tenant at once (`-tid`, does not wait); the rebuild can slow down every tenant of the installation, read the reference before you use it on a shared cluster | Mutating |
 | **CK catalog / library** (see below) | Catalog browse, dependency/upgrade checks, import, status, fix | R / Mut |
 | **Blueprints** (see below) | Install/update/uninstall blueprints | R / Mut |
 | **Stream-data archives** (see below) | Enable stream data; archive lifecycle + rollups | R / Mut / Destr |
@@ -294,7 +296,7 @@ All communication commands accept plain runtime object IDs — the SDK builds th
 ## Safety Rules
 
 - **Read-only commands** (Get*, List*, AuthStatus, Export*, Dump, Check*, Preview*, LibraryStatus): execute directly, no confirmation needed
-- **Mutating commands** (Create*, Update*, Delete*, Add*, Remove*, Enable*, Disable*, Import*, Install*, Provision*, Activate*, Freeze*/Unfreeze*, Move*, Deploy*/Undeploy*, Clean*, Reset*, AddContext, Config, UseContext, RemoveContext, LogIn, LogInClientCredentials, Setup, Attach, Restore, RunFixupScripts, EnableAi, DisableAi): show command + summary, wait for user confirmation before executing
+- **Mutating commands** (Create*, Update*, Delete*, Add*, Remove*, Enable*, Disable*, Import*, Install*, Provision*, Activate*, Freeze*/Unfreeze*, Move*, Deploy*/Undeploy*, Clean*, Reset*, AddContext, Config, UseContext, RemoveContext, LogIn, LogInClientCredentials, Setup, Attach, Restore, RunFixupScripts, StartIndexUpgrade, EnableAi, DisableAi): show command + summary, wait for user confirmation before executing
 - **Destructive commands** (`Delete`, `DeleteUser`, `Clean`, `DeleteArchive`, `RewindRollupWatermark`, `UninstallBlueprint`, `UndeployWorkload`, `UnprovisionClientFromTenant`): **never** auto-execute; require explicit confirmation. Most accept `-y` to skip the CLI's own prompt in scripts (`RewindRollupWatermark` has no `-y` flag and always requires confirmation) — do not pass `-y` on the user's behalf without confirmation. **Exception:** a `tmp-`-prefixed temporary tenant that the agent itself created earlier in the same session may be deleted with `-y` without re-confirmation (see `references/temp-tenants.md`).
 - **Production environment**: add an explicit warning: "You are targeting PRODUCTION" and double-confirm
 - **Batch operations**: confirm the full batch plan before executing any individual command
