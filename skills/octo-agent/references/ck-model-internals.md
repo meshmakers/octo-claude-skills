@@ -252,7 +252,7 @@ Blueprint state lives **tenant-locally** in three CK types defined in `System` C
 |---------|--------|
 | `System/BlueprintInstallation` | One row per applied blueprint (name, version, installed/updated timestamps, seed-data checksum, resolved dependencies, `IsDependency`) |
 | `System/BlueprintHistory` | History entries of install, update, migration and re-apply (an uninstall writes none) |
-| `System/BlueprintBackup` | Nothing: the type exists, but nothing writes it today |
+| `System/BlueprintBackup` | The values a blueprint update overwrote, only where the installation saves them (off by default); read it with `octo-cli -c GetBlueprintSnapshot` |
 
 Query these `RtEntity` rows in the affected tenant DB when a blueprint apply/update fails, and check the platform event log for `BlueprintOperationFailed` events emitted over the DistributionEventHub (see build-system.md).
 

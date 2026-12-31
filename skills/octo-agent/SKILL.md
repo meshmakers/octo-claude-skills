@@ -116,7 +116,7 @@ CK (Construction Kit) models define the entity type system. Each tenant's `CkMod
 - `octo-cli -c FixAll` (`-w` wait, `-y` skip confirm) — imports/updates all models needing a fix. **Mutating.**
 - `Compare-CkVersions <otherBranch> [-Details]` — diffs every `ckModel.yaml` under `$Global:ROOTPATH` against another branch checkout; sets `$LASTEXITCODE` to the count of non-equal models. Use after a merge or branch switch to spot a CK version that drifted. Read-only.
 
-**Blueprint failures:** Blueprint state is stored tenant-locally in two CK types — `System/BlueprintInstallation` and `System/BlueprintHistory` (no longer a cross-tenant collection; nothing writes the type `System/BlueprintBackup` today). An update cannot be undone: the only way back is restoring a dump taken before it. When a blueprint apply fails, query those collections in the tenant DB and check the platform event log for `BlueprintOperationFailed` events.
+**Blueprint failures:** Blueprint state is stored tenant-locally in two CK types — `System/BlueprintInstallation` and `System/BlueprintHistory` (no longer a cross-tenant collection; `System/BlueprintBackup` holds overwritten values, only where the installation saves them). No command undoes an update: the only complete way back is restoring a dump taken before it. When a blueprint apply fails, query those collections in the tenant DB and check the platform event log for `BlueprintOperationFailed` events.
 
 For CK model YAML format, versioning semantics, source generation, migrations, and blueprint internals, read `references/ck-model-internals.md`.
 

@@ -1262,7 +1262,7 @@ octo-cli -c FixAll [-w] [-y]
 
 ### Blueprints
 
-Blueprints package CK models + seed data and install/update/uninstall them per tenant. Blueprint state is stored tenant-locally in `System/BlueprintInstallation` and `System/BlueprintHistory` (System CK 2.2.0; nothing writes the type `System/BlueprintBackup` today). The blueprint folder name equals `blueprintId.Name` (no version suffix; the version lives in `blueprint.yaml`). History/preview/update used to live in `octo-bpm` (now removed there). `octo-bpm` (authoring CLI) has `new`, `validate`, `pack`, `list`, `version`, `catalogs`, `get`, `publish`, `unpublish`, `config`; `unpublish` removes a blueprint/version from a catalog (inverse of `publish`; dry-run unless `-f`; `-r <version>` for one version, omit `-r` for all).
+Blueprints package CK models + seed data and install/update/uninstall them per tenant. Blueprint state is stored tenant-locally in `System/BlueprintInstallation` and `System/BlueprintHistory` (System CK 2.2.0); `System/BlueprintBackup` holds the values an update overwrote, only where the installation saves them. The blueprint folder name equals `blueprintId.Name` (no version suffix; the version lives in `blueprint.yaml`). History/preview/update used to live in `octo-bpm` (now removed there). `octo-bpm` (authoring CLI) has `new`, `validate`, `pack`, `list`, `version`, `catalogs`, `get`, `publish`, `unpublish`, `config`; `unpublish` removes a blueprint/version from a catalog (inverse of `publish`; dry-run unless `-f`; `-r <version>` for one version, omit `-r` for all).
 
 #### ListBlueprints
 Lists blueprints available across configured catalogs. No arguments.
@@ -1294,12 +1294,13 @@ octo-cli -c GetBlueprintHistory
 #### InstallBlueprint
 Installs a blueprint into the current tenant. CK models are loaded and seed data imported via upsert.
 ```
-octo-cli -c InstallBlueprint -b <blueprintId> [-f]
+octo-cli -c InstallBlueprint -b <blueprintId> [-f] [-aws]
 ```
 | Flag | Long | Description | Required |
 |---|---|---|---|
 | `-b` | `blueprintId` | Fully-qualified blueprint id, e.g. `MyBlueprint-1.0.0` | Yes |
 | `-f` | `force` | Re-apply seed data via upsert even if the same version is recorded (recovery) | No |
+| `-aws` | `allow-without-snapshot` | Install also when the overwritten values cannot be saved; see `UpdateBlueprint` | No |
 
 #### PreviewBlueprintUpdate
 Previews the changes an update would make without applying them.
@@ -1338,7 +1339,7 @@ attributes together (e.g. a widget's `Config` and its emptied `DataSourceRtId`),
 #### UpdateBlueprint
 Applies a blueprint update to the active tenant.
 ```
-octo-cli -c UpdateBlueprint -tv <targetVersion> [-m <updateMode>] [-dr]
+octo-cli -c UpdateBlueprint -tv <targetVersion> [-m <updateMode>] [-dr] [-aws]
 ```
 | Flag | Long | Description | Required |
 |---|---|---|---|
@@ -1347,9 +1348,23 @@ octo-cli -c UpdateBlueprint -tv <targetVersion> [-m <updateMode>] [-dr]
 | `-dr` | `dry-run` | Simulate the update without persisting changes | No |
 | `-cb` | `confirm-blanking` | `<rtId>:<attribute>` - take the seed value for this attribute although the preview lists it under `BlankedAttributes` (repeatable) | No |
 | `-ab` | `allow-blanking` | Take the seed value for every listed blanked attribute (loud warning; prefer `--confirm-blanking`) | No |
+| `-aws` | `allow-without-snapshot` | Update also when the overwritten values cannot be saved: there is then no way back to them. An older asset repository ignores it | No |
 
-**An update cannot be undone.** It creates no backup and there is no rollback command. Take a dump directly before the update;
-the only way back is to restore it. The restore replaces the whole tenant: everything written after the dump is lost, also data
+**Can it be undone, and which values did it overwrite.** Preview, update (also `-dr`) and install answer with a verdict, in the JSON as
+`reversibility`: yes, no with one line per cause, or not known (`null`: an older asset repository; never read it as yes). It changes
+no exit code. Causes: `NoSnapshot`, `SnapshotTooLarge`, `MigrationMode`, `CkMigration`, `ArchiveChange`,
+`PreviousVersionRejectsCkModel`, `PreviousVersionUnavailable`; new ones can follow. `notRestorable` names attributes whose old value is
+lost. Where the installation has it switched on (`OCTO_BLUEPRINTSNAPSHOTS__ENABLED` at the asset repository, off by default), the
+overwritten values are saved before the first change and the output names the snapshot id. When they cannot be saved, or another
+update of the blueprint runs, the operation stops with a code, and the message says whether something was changed:
+
+| Code | Next step |
+|---|---|
+| `BLUEPRINT_UPDATE_RUNNING` | Another update of the blueprint runs: wait, then repeat |
+| `BLUEPRINT_SNAPSHOT_TOO_LARGE`, `BLUEPRINT_SNAPSHOT_FAILED` | Ask the user; with a dump taken, repeat with `--allow-without-snapshot` |
+
+**No command undoes an update.** Snapshots only show the old values. Take a dump directly before the update;
+the only complete way back is to restore it. The restore replaces the whole tenant: everything written after the dump is lost, also data
 received from other systems.
 ```
 octo-cli -c Dump -tid <tenantId> -f ./before-update.tar.gz
@@ -1357,6 +1372,36 @@ octo-cli -c Restore -tid <tenantId> -db <database> -f ./before-update.tar.gz -w
 ```
 A `*.tar.gz` holds the MongoDB data only. With stream-data archives dump with `--include-archive-data` (`*.octobak.zip`) and
 restore with `--restore-archive-data`.
+
+#### ListBlueprintSnapshots
+Lists the snapshots of the tenant, newest first, without the values: id, blueprint, from, to, time, state, reversible. Read-only.
+```
+octo-cli -c ListBlueprintSnapshots [-n <blueprintName>] [-j]
+```
+| Flag | Long | Description | Required |
+|---|---|---|---|
+| `-n` | `name` | Only this blueprint, name without version | No |
+| `-j` | `json` | JSON array | No |
+
+An empty list does not mean that no update ran: the installation may save nothing. `Pending` = the update still runs, or it failed. The
+newest 5 snapshots per blueprint are kept (configurable); uninstalling the blueprint deletes them.
+
+#### GetBlueprintSnapshot
+Shows one snapshot: per entity and attribute the value before the update and the value it wrote. Read-only.
+```
+octo-cli -c GetBlueprintSnapshot -id <snapshotId> [-sk <skip>] [-t <take>] [-j]
+```
+| Flag | Long | Description | Required |
+|---|---|---|---|
+| `-id` | `snapshotId` | Id from `ListBlueprintSnapshots` or the output of the update | Yes |
+| `-sk` | `skip` | Entities to skip | No |
+| `-t` | `take` | Entities to show, 1 to 1000 (default 100) | No |
+| `-j` | `json` | JSON object | No |
+
+A missing value names its reason: `(no value)`, `(not saved)`, `(not shown)` (a Secret or another attribute no query returns), `(not written)`.
+`NOT SHOWN COMPLETELY` (`isIncomplete`): the caller may not read every type in it. The values can be confidential: show the user
+only what the question needs. Both commands need the tenant role `DataModelManagement`; an older asset repository ends them with exit
+`-3`. MCP: `list_blueprint_snapshots`, `get_blueprint_snapshot` (the second is refused for every agent mandate).
 
 #### UninstallBlueprint
 Removes a blueprint from the active tenant. **Destructive.**

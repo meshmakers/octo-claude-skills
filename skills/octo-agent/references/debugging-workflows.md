@@ -175,7 +175,7 @@ Invoke-BuildAll -configuration DebugL -excludeFrontend $true
 1. Query the tenant DB for `System/BlueprintInstallation` rows (name, version, `SeedDataChecksum`, `IsDependency`) and `System/BlueprintHistory`
 2. Check the platform event log for `BlueprintOperationFailed` events (emitted over the DistributionEventHub)
 3. Blueprint apply auto-installs missing CK model dependencies (`EnsureCkModelInstalledAsync`); a stuck dependency model surfaces here too
-4. There is no rollback and no automatic backup. The only way back is `octo-cli -c Restore` of a tenant dump (`octo-cli -c Dump`) taken before the update; everything written after the dump is lost
+4. There is no rollback command. `octo-cli -c ListBlueprintSnapshots` and `GetBlueprintSnapshot` show the values an update overwrote, where the installation saves them (off by default). The only complete way back is `octo-cli -c Restore` of a tenant dump (`octo-cli -c Dump`) taken before the update; everything written after the dump is lost
 
 ### Token Refresh Fails After Restart
 

@@ -181,12 +181,14 @@ Changing the data model requires scope `octo_api` **and** the tenant role **Data
 | `ListBlueprintInstallations` | List blueprints installed on the active tenant | Read-only |
 | `RefreshBlueprintCatalogs` | Refresh blueprint catalog caches, forced (`-cn` optional; MCP `refresh_blueprint_catalogs`) | Mutating |
 | `GetBlueprintHistory` | Blueprint application history for the tenant | Read-only |
-| `PreviewBlueprintUpdate` | Preview an update without applying (`-tv`, `-m`) | Read-only |
+| `PreviewBlueprintUpdate` | Preview an update without applying (`-tv`, `-m`); says whether it can be undone | Read-only |
 | `InstallBlueprint` | Install a blueprint (`-b`, `-f` force re-apply) | Mutating |
-| `UpdateBlueprint` | Apply an update (`-tv`, `-m`, `-dr`); cannot be undone | Mutating |
+| `UpdateBlueprint` | Apply an update (`-tv`, `-m`, `-dr`); no command undoes it | Mutating |
+| `ListBlueprintSnapshots` | Saved old values of blueprint updates, without the values (`-n`, `-j`) | Read-only |
+| `GetBlueprintSnapshot` | Old and new value per entity and attribute (`-id`, `-sk`, `-t`, `-j`); values can be confidential | Read-only |
 | `UninstallBlueprint` | Remove a blueprint (`-n`, `-c` cascade) | Destructive |
 
-> **No rollback, no automatic backup.** Before `UpdateBlueprint` take a `Dump` (`-iad` when the tenant has archives). The only way back is `Restore` of that dump; it replaces the whole tenant and everything written after the dump is lost.
+> **No rollback command.** Before `UpdateBlueprint` run the preview and tell the user its verdict: yes, no with the causes, or not known (never read that as yes). Then take a `Dump` (`-iad` when the tenant has archives). The only complete way back is `Restore` of that dump; it replaces the whole tenant and everything written after the dump is lost. Snapshots show the overwritten values, only where the installation saves them (off by default). Use `--allow-without-snapshot` only when the user has agreed to it.
 
 > Blueprint history/preview/update used to live in `octo-bpm`; those commands were removed — use these octo-cli commands. `octo-bpm` (authoring CLI) has `new`, `validate`, `pack`, `list`, `version`, `catalogs`, `get`, `publish`, `unpublish`, `config`. `unpublish` removes a blueprint/version from a catalog (inverse of `publish`; dry-run unless `-f`; `-r <version>` for one version, omit `-r` for all).
 
@@ -451,7 +453,7 @@ Filter operators: `EQUALS`, `NOT_EQUALS`, `LESS_THAN`, `LESS_EQUAL_THAN`, `GREAT
 
 - N:M associations expose `navigationProp.TargetType::totalCount` and `::exists` as query columns and field filters (e.g. `sensors.Sensor::totalCount` `GREATER_THAN` `3`).
 - With stream data enabled, archives are `System.StreamData/Archive` → `RawArchive` / `RollupArchive` / `TimeRangeArchive`; query entities, aggregation functions (incl. `Integral` from System 2.8.0) and local-day bins are in `references/data-model-scripts.md`.
-- Blueprint state is tenant-local: `System/BlueprintInstallation`, `System/BlueprintHistory` (nothing writes the type `System/BlueprintBackup` today). The `isDataStream`/`isStreamType` GraphQL fields were removed; discover exact type IDs with `ck_explorer.py` first.
+- Blueprint state is tenant-local: `System/BlueprintInstallation`, `System/BlueprintHistory` (`System/BlueprintBackup`: overwritten values, read them with `GetBlueprintSnapshot`). The `isDataStream`/`isStreamType` GraphQL fields were removed; discover exact type IDs with `ck_explorer.py` first.
 
 Full detail: `references/data-model-scripts.md` (*`::` Association Meta-Query Columns*, *Stream-Data & Blueprint CK Types*).
 

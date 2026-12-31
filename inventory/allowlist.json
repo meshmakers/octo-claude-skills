@@ -72,6 +72,44 @@
    "name": "GetIndexStates",
    "reason": "new octo-cli command of an open octo-cli pull request; drop this entry once the inventory refresh lists it from main",
    "workItem": 5373
+  },
+  {
+   "files": [
+    "skills/octo/*",
+    "skills/octo-agent/*"
+   ],
+   "kind": "octo-cli-command",
+   "name": "GetBlueprintSnapshot",
+   "reason": "new octo-cli command that the committed inventory does not list yet; drop this entry once the inventory refresh lists it from main",
+   "workItem": 11302
+  },
+  {
+   "files": [
+    "skills/octo/*",
+    "skills/octo-agent/*"
+   ],
+   "kind": "octo-cli-command",
+   "name": "ListBlueprintSnapshots",
+   "reason": "new octo-cli command that the committed inventory does not list yet; drop this entry once the inventory refresh lists it from main",
+   "workItem": 11302
+  },
+  {
+   "files": [
+    "skills/octo/references/command-reference.md"
+   ],
+   "kind": "octo-cli-argument",
+   "name": "InstallBlueprint -aws",
+   "reason": "new octo-cli argument that the committed inventory does not list yet; drop this entry once the inventory refresh lists it from main",
+   "workItem": 11302
+  },
+  {
+   "files": [
+    "skills/octo/references/command-reference.md"
+   ],
+   "kind": "octo-cli-argument",
+   "name": "UpdateBlueprint -aws",
+   "reason": "new octo-cli argument that the committed inventory does not list yet; drop this entry once the inventory refresh lists it from main",
+   "workItem": 11302
   }
  ]
 }
