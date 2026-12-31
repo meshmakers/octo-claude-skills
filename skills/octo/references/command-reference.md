@@ -1205,6 +1205,25 @@ octo-cli -c LibraryStatus [-na] [-io]
 | `-na` | `needs-action` | Show only models that need action | No |
 | `-io` | `installed-only` | Show only installed models | No |
 
+The column `INDEXES` says whether the database holds the indexes the installed model declares: `ok`, `<n> failed, <m> missing`, `unknown` (not readable, or an asset repository that is too old to report them; never read it as ok) or `-` (not installed or not `Available`). It changes neither STATE nor ACTION, and `-na` does not list a model because of it.
+
+#### GetIndexStates
+Lists the indexes declared by the CK models of the tenant that failed, are missing or have an unknown state. A failed index build does not fail a model import, so run it after an import or update, above all when a unique index matters. Read-only.
+```
+octo-cli -c GetIndexStates [-m <modelName>] [-t <ckTypeId>] [-all] [-j]
+```
+| Flag | Long | Description | Required |
+|---|---|---|---|
+| `-m` | `modelName` | Only this model, name **without version**, case-sensitive (e.g. `Energy`) | No |
+| `-t` | `ckTypeId` | Only this type, without the model version (e.g. `Energy/MeteringPoint`) | No |
+| `-all` | `all` | List every declared index, also the applied ones | No |
+| `-j` | `json` | One JSON object with the counts, `allCollectionsRead` and `items` | No |
+
+- **Exit codes:** `0` nothing found; `-14` at least one index failed or missing; `-15` none known to be, but a collection could not be read; `-5` no type was checked (misspelled name, a model name with a version, or no `Available` model); `-3` refused, or the asset repository is too old. Linux and macOS shells show `-14` as 242 and `-15` as 241, Git Bash on Windows shows 127 for every negative code (use the JSON there).
+- **Fine only when** `failedCount` and `missingCount` are 0 **and** `allCollectionsRead` is `true`.
+- **Repair:** clean the duplicates first when a unique index failed, then import a **new version** of the model (raising the version is enough). Importing the installed version again (also with `forceBreakingUpdate`), `ClearCache`, a service restart or a blueprint reinstall builds no index. A service-managed model (`System`, `System.*`) cannot be imported by hand; its index needs a release of the owning service.
+- MCP: `get_ck_index_states`. Not the same as the upgrade of the paging indexes.
+
 #### ImportFromCatalog
 Imports one or more CK models from a catalog with all dependencies. Background job — use `-w` to wait. The tenant upgrade guard refuses an import that would break an installed model (`CK_UPGRADE_BLOCKED`) unless `-f`.
 ```

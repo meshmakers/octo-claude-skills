@@ -63,6 +63,15 @@
    "name": "Fail@1",
    "reason": "new SDK control node of an open octo-communication-sdk pull request; drop this entry once the inventory refresh lists it from main",
    "workItem": 9941
+  },
+  {
+   "files": [
+    "skills/octo/references/command-reference.md"
+   ],
+   "kind": "octo-cli-command",
+   "name": "GetIndexStates",
+   "reason": "new octo-cli command of an open octo-cli pull request; drop this entry once the inventory refresh lists it from main",
+   "workItem": 5373
   }
  ]
 }
