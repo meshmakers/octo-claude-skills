@@ -165,7 +165,8 @@ Changing the data model requires scope `octo_api` **and** the tenant role **Data
 | `ListCatalogModels` | List models in catalogs (`-cn` filter, `-q` search) | Read-only |
 | `CheckDependencies` | Show dependency tree for a catalog model (`-cn`, `-m`) | Read-only |
 | `CheckUpgrade` | Pre-flight an upgrade/migration (`-cn`, `-m`) | Read-only |
-| `LibraryStatus` | Installed models + catalog availability (`-na`, `-io`) | Read-only |
+| `LibraryStatus` | Installed models + catalog availability (`-na`, `-io`); INDEXES = failed/missing declared indexes, `unknown` is not ok | Read-only |
+| `GetIndexStates` | Declared indexes that failed, are missing or unknown (`-m`, `-t`, `-all`, `-j`); exit `-14` found, `-15` unknown. Repair = import a NEW model version | Read-only |
 | `ImportFromCatalog` | Import catalog model(s) + deps (`-cn`, `-m A,B,C` = one guarded set in dependency order, `-w`) | Mutating |
 | `RefreshCatalogs` | Refresh CK model catalog caches (`-cn` optional; blueprints: `RefreshBlueprintCatalogs`) | Mutating |
 | `FixAll` | Import all models needing update/fix, blocked-by-each-other groups together, never forces (`-w`, `-y`) | Mutating |
